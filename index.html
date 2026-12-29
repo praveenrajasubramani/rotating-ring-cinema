@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Rotating Ring Cinema — Breaking Stress Interactive Physics Studio</title>
   <meta name="description" content="Playable interactive physics cinema for Question 2 (Rotating Ring Breaking Stress): watch the 3D ring spin toward snap, tap glowing geometry clues, resolve two cut tensions, tap-to-cancel dθ and wire area A, and explore all 50 Socratic learning steps.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%2307090F'/%3E%3Cellipse cx='16' cy='16' rx='10' ry='5.5' stroke='%2338BDF8' stroke-width='2.6'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23FBBF24'/%3E%3C/svg%3E">
   <style>
 /* ==========================================================================
    Rotating Ring Cinema V5 — Playable Spatial Cinema Stylesheet
@@ -4438,6 +4439,18 @@ svg *:focus {
     height: 36px;
   }
 
+  .mode-return-pill {
+    min-height: 36px;
+    height: 36px;
+    padding: 0 7px;
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .mode-return-pill .pill-text-long {
+    display: none;
+  }
+
   .question-pill-btn,
   .notes-pill,
   .map-pill,
@@ -4459,7 +4472,625 @@ svg *:focus {
 }
 
 /* --------------------------------------------------------------------------
-   14. Reduced Motion Accessibility
+   14B. Traditional Classic Exam View & Instant Mode Toggle
+   -------------------------------------------------------------------------- */
+.cinema-app[data-view="classic"] .whisper-bar,
+.cinema-app[data-view="classic"] .caption-bar,
+.cinema-app[data-view="classic"] .scene-overlay,
+.cinema-app[data-view="classic"] .stage-status-chip {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms var(--ease-smooth);
+}
+
+.cinema-app[data-view="interactive"] .whisper-bar,
+.cinema-app[data-view="interactive"] .caption-bar,
+.cinema-app[data-view="interactive"] .scene-overlay {
+  opacity: 1;
+  transition: opacity 320ms var(--ease-spring) 80ms;
+}
+
+.classic-exam-view {
+  position: fixed;
+  inset: 0;
+  z-index: 54;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(
+      circle at 50% 18%,
+      rgba(56, 189, 248, 0.09) 0%,
+      rgba(56, 189, 248, 0) 56%
+    ),
+    rgba(7, 9, 15, 0.86);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  overflow-y: auto;
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 320ms var(--ease-spring),
+    transform 340ms var(--ease-spring),
+    visibility 340ms step-end;
+}
+
+.cinema-app[data-theme="light"] .classic-exam-view {
+  background: radial-gradient(
+      circle at 50% 18%,
+      rgba(37, 99, 235, 0.07) 0%,
+      rgba(37, 99, 235, 0) 58%
+    ),
+    rgba(247, 246, 242, 0.90);
+}
+
+.cinema-app[data-view="interactive"] .classic-exam-view {
+  opacity: 0;
+  transform: scale(0.975);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.classic-topbar {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.classic-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.classic-brand-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tone-a);
+  box-shadow: 0 0 10px var(--tone-a);
+}
+
+.mode-switch-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--shadow-pill), var(--glass-specular);
+}
+
+.mode-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition:
+    background-color 200ms var(--ease-smooth),
+    color 200ms var(--ease-smooth),
+    transform 180ms var(--ease-spring),
+    box-shadow 220ms var(--ease-smooth);
+}
+
+.mode-switch-btn:hover {
+  color: var(--ink-primary);
+}
+
+.mode-switch-btn.is-active {
+  background: var(--surface-chip-hover);
+  color: var(--ink-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.mode-switch-btn--interactive {
+  background: linear-gradient(135deg, var(--tone-a-soft), rgba(34, 211, 238, 0.16));
+  border: 1px solid var(--tone-a-border);
+  color: var(--tone-a-bright);
+  box-shadow: var(--tone-a-glow);
+}
+
+.mode-switch-btn--interactive:hover {
+  transform: translateY(-1px);
+  background: var(--tone-a-soft-hover);
+  color: var(--ink-primary);
+  box-shadow: 0 0 26px rgba(56, 189, 248, 0.36);
+}
+
+.cinema-app[data-theme="light"] .mode-switch-btn--interactive {
+  color: var(--tone-a-deep);
+}
+
+.classic-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  color: var(--ink-secondary);
+  box-shadow: var(--shadow-pill);
+  transition: background-color 180ms var(--ease-smooth), color 180ms var(--ease-smooth), transform 180ms var(--ease-spring);
+}
+
+.classic-theme-btn:hover {
+  color: var(--ink-primary);
+  background: var(--glass-bg-hover);
+  transform: translateY(-1px);
+}
+
+.classic-shell {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+.classic-card {
+  width: min(860px, 100%);
+  padding: 26px 28px 24px;
+  border-radius: var(--radius-xl);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--shadow-sheet), var(--glass-specular-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.classic-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.classic-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--tone-a-soft);
+  border: 1px solid var(--tone-a-border);
+  color: var(--tone-a-bright);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.cinema-app[data-theme="light"] .classic-tag {
+  color: var(--tone-a-deep);
+}
+
+.classic-tag--muted {
+  background: var(--surface-chip);
+  border-color: var(--glass-border);
+  color: var(--ink-muted);
+}
+
+.classic-question-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(200px, 232px);
+  gap: 22px;
+  align-items: center;
+}
+
+.classic-question-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.classic-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.6vw, 25px);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+  line-height: 1.22;
+}
+
+.classic-statement {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--ink-secondary);
+}
+
+.classic-given-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.classic-given-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-math);
+  border: 1px solid var(--glass-border);
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.classic-figure {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-math);
+  border: 1px solid var(--glass-border);
+  color: var(--ink-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.classic-figure svg {
+  width: 100%;
+  height: auto;
+  max-width: 220px;
+  display: block;
+}
+
+.classic-mcq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.classic-mcq-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-chip);
+  border: 1.5px solid var(--glass-border-strong);
+  color: var(--ink-primary);
+  text-align: left;
+  transition:
+    transform 170ms var(--ease-spring),
+    background-color 180ms var(--ease-smooth),
+    border-color 180ms var(--ease-smooth),
+    box-shadow 180ms var(--ease-smooth);
+}
+
+.classic-mcq-btn:hover {
+  transform: translateY(-1px);
+  background: var(--tone-a-soft);
+  border-color: var(--tone-a-border);
+}
+
+.classic-mcq-btn:active {
+  transform: scale(0.99);
+}
+
+.mcq-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--surface-math);
+  border: 1px solid var(--glass-border);
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--ink-secondary);
+  flex-shrink: 0;
+}
+
+.mcq-val {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.classic-mcq-btn.is-correct {
+  background: var(--tone-ok-soft);
+  border-color: var(--tone-ok);
+  box-shadow: var(--tone-ok-glow);
+}
+
+.classic-mcq-btn.is-correct .mcq-letter {
+  background: var(--tone-ok);
+  border-color: var(--tone-ok);
+  color: var(--ink-inverse);
+}
+
+.classic-mcq-btn.is-wrong {
+  background: var(--tone-trap-soft);
+  border-color: var(--tone-trap);
+  box-shadow: var(--tone-trap-glow);
+  animation: pinShake 360ms var(--ease-smooth);
+}
+
+.classic-mcq-btn.is-wrong .mcq-letter {
+  background: var(--tone-trap);
+  border-color: var(--tone-trap);
+  color: var(--ink-inverse);
+}
+
+.classic-feedback-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-math);
+  border: 1px solid var(--glass-border);
+  transition: border-color 220ms var(--ease-smooth), background-color 220ms var(--ease-smooth);
+}
+
+.classic-feedback-bar.is-ok {
+  background: var(--tone-ok-soft);
+  border-color: var(--tone-ok-border);
+}
+
+.classic-feedback-bar.is-trap {
+  background: var(--tone-trap-soft);
+  border-color: var(--tone-trap-border);
+}
+
+.classic-feedback-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+  flex: 1 1 auto;
+}
+
+.classic-feedback-bar.is-ok .classic-feedback-text {
+  color: var(--ink-primary);
+}
+
+.classic-launch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--tone-a), var(--tone-mystery));
+  color: var(--ink-inverse);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: var(--tone-a-glow);
+  transition: transform 180ms var(--ease-spring), box-shadow 200ms var(--ease-smooth), filter 180ms var(--ease-smooth);
+}
+
+.classic-launch-btn:hover {
+  transform: translateY(-1px) scale(1.02);
+  filter: brightness(1.06);
+  box-shadow: 0 0 30px rgba(56, 189, 248, 0.44);
+}
+
+.classic-launch-btn.is-pulsing {
+  animation: askPulse 1.7s ease-in-out infinite;
+}
+
+/* Whisper Bar Return-to-Classic Pill */
+.mode-return-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur-soft);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
+  border: 1px solid var(--glass-border);
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow-pill), var(--glass-specular);
+  white-space: nowrap;
+  transition:
+    background-color 180ms var(--ease-smooth),
+    color 180ms var(--ease-smooth),
+    border-color 180ms var(--ease-smooth),
+    transform 170ms var(--ease-spring);
+}
+
+.mode-return-pill:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--tone-a-border);
+  color: var(--ink-primary);
+  transform: translateY(-1px);
+}
+
+/* 3D Cross-Section Quick Peek Button inside Scene Pins */
+.pin-peek-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--tone-mystery-soft);
+  border: 1px solid var(--tone-mystery-border);
+  color: var(--tone-mystery);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    transform 160ms var(--ease-spring),
+    background-color 170ms var(--ease-smooth),
+    box-shadow 170ms var(--ease-smooth);
+}
+
+.pin-peek-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(34, 211, 238, 0.24);
+  box-shadow: var(--tone-mystery-glow);
+}
+
+.cinema-app[data-theme="light"] .pin-peek-btn {
+  color: var(--tone-a-deep);
+}
+
+/* --------------------------------------------------------------------------
+   14C. Live Word-by-Word Streaming Narration (Alive Mentor Voice Feel)
+   -------------------------------------------------------------------------- */
+@keyframes streamWordIn {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+    filter: blur(1.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes streamCaretPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.22;
+  }
+}
+
+.stream-word {
+  display: inline;
+  animation: streamWordIn 170ms var(--ease-spring) both;
+}
+
+.stream-caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 3px;
+  vertical-align: -0.12em;
+  border-radius: 2px;
+  background: var(--tone-a);
+  box-shadow: 0 0 8px var(--tone-a);
+  animation: streamCaretPulse 680ms ease-in-out infinite;
+}
+
+.is-streaming {
+  cursor: pointer;
+}
+
+.stream-controls-wait {
+  opacity: 0;
+  transform: translateY(5px);
+  transition:
+    opacity 240ms var(--ease-spring),
+    transform 260ms var(--ease-spring);
+}
+
+.stream-controls-wait.is-ready {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 720px) {
+  .classic-topbar {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 6px;
+    gap: 8px;
+  }
+
+  .classic-brand {
+    display: none;
+  }
+
+  .mode-switch-bar {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .mode-switch-btn {
+    flex: 1 1 auto;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .classic-shell {
+    padding: 8px 12px calc(22px + env(safe-area-inset-bottom, 0px));
+    align-items: flex-start;
+  }
+
+  .classic-card {
+    padding: 18px 16px 18px;
+    gap: 15px;
+  }
+
+  .classic-question-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .classic-figure {
+    padding: 8px;
+  }
+
+  .classic-mcq-grid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .classic-feedback-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .classic-launch-btn {
+    width: 100%;
+  }
+
+  .mode-return-pill {
+    min-height: 36px;
+    height: 36px;
+    padding: 0 7px;
+  }
+
+  .mode-return-pill .pill-text-long {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   15. Reduced Motion Accessibility
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -4474,7 +5105,122 @@ svg *:focus {
   </style>
 </head>
 <body>
-  <div class="cinema-app" id="cinema-app" data-theme="dark" data-stage="1" data-node="stage_1">
+  <div class="cinema-app" id="cinema-app" data-theme="dark" data-stage="1" data-node="stage_1" data-view="classic">
+    <!-- LAYER 0 / CLASSIC ENTRY: Traditional Exam View + Instant Mode Toggle -->
+    <section
+      class="classic-exam-view"
+      id="classic-view"
+      aria-label="Traditional exam question view"
+    >
+      <div class="classic-topbar">
+        <span class="classic-brand">
+          <span class="classic-brand-dot" aria-hidden="true"></span>
+          <span>Physics · Problem 2</span>
+        </span>
+
+        <div class="mode-switch-bar" role="tablist" aria-label="Learning mode">
+          <button
+            type="button"
+            class="mode-switch-btn is-active"
+            id="btn-mode-classic-tab"
+            role="tab"
+            aria-selected="true"
+          >Classic Question</button>
+          <button
+            type="button"
+            class="mode-switch-btn mode-switch-btn--interactive"
+            id="btn-mode-interactive"
+            role="tab"
+            aria-selected="false"
+          >✦ Interactive 3D Mode</button>
+        </div>
+
+        <button
+          type="button"
+          class="classic-theme-btn"
+          id="btn-classic-theme"
+          aria-label="Switch color theme"
+          title="Switch between Midnight Ink and Gallery Ivory"
+        >
+          <svg id="classic-theme-icon-svg" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="8" r="3"/>
+            <path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="classic-shell">
+        <article class="classic-card">
+          <div class="classic-card-head">
+            <span class="classic-tag">Mechanics · Circular Motion &amp; Elasticity</span>
+            <span class="classic-tag classic-tag--muted">Single Correct · MCQ</span>
+          </div>
+
+          <div class="classic-question-grid">
+            <div class="classic-question-copy">
+              <h1 class="classic-heading">Rotating Ring Breaking Speed</h1>
+              <p class="classic-statement">
+                A ring of radius <span class="math">r</span> made of wire of density <span class="math">ρ</span> is rotated about a stationary vertical axis passing through its centre and perpendicular to the plane of the ring as shown in the figure. Determine the angular velocity (in <span class="math">rad/s</span>) of the ring at which the ring breaks. The wire breaks at tensile stress <span class="math">σ</span>. Ignore gravity.
+              </p>
+              <div class="classic-given-row">
+                <span class="classic-given-pill">Given: <span class="math">σ / ρ = 4</span></span>
+                <span class="classic-given-pill">Radius: <span class="math">r = 1 m</span></span>
+              </div>
+            </div>
+
+            <figure class="classic-figure" aria-label="Diagram of a horizontal circular ring of radius r rotating about a central vertical axis">
+              <svg viewBox="0 0 220 156" width="220" height="156" fill="none">
+                <!-- Vertical dashed spin axis -->
+                <line x1="110" y1="14" x2="110" y2="144" stroke="currentColor" stroke-opacity="0.52" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <!-- Curved rotation arrow ω at top of axis -->
+                <path d="M 94 31 A 19 8 0 1 0 126 31" stroke="var(--tone-a)" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M 122 25 L 128 32 L 120 35" stroke="var(--tone-a)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="134" y="34" fill="var(--tone-a)" font-family="Georgia, serif" font-style="italic" font-size="14" font-weight="600">ω</text>
+                <!-- Tilted 3D ring outer + inner rim -->
+                <ellipse cx="110" cy="84" rx="74" ry="26" stroke="currentColor" stroke-opacity="0.9" stroke-width="6.5"/>
+                <ellipse cx="110" cy="84" rx="74" ry="26" stroke="var(--tone-a)" stroke-opacity="0.45" stroke-width="2"/>
+                <!-- Radius vector r -->
+                <line x1="110" y1="84" x2="181" y2="84" stroke="var(--tone-b)" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="110" cy="84" r="3.2" fill="currentColor"/>
+                <path d="M 174 80 L 182 84 L 174 88" stroke="var(--tone-b)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="145" y="76" fill="var(--tone-b)" font-family="Georgia, serif" font-style="italic" font-size="15" font-weight="700">r</text>
+                <!-- Caption label -->
+                <text x="110" y="136" text-anchor="middle" fill="currentColor" fill-opacity="0.62" font-size="12" font-family="system-ui, sans-serif">Vertical axis through centre</text>
+              </svg>
+            </figure>
+          </div>
+
+          <div class="classic-mcq-grid" id="classic-mcq-grid" role="radiogroup" aria-label="Answer options">
+            <button type="button" class="classic-mcq-btn" data-mcq="a">
+              <span class="mcq-letter">A</span>
+              <span class="mcq-val"><span class="math">1 rad/s</span></span>
+            </button>
+            <button type="button" class="classic-mcq-btn" data-mcq="b">
+              <span class="mcq-letter">B</span>
+              <span class="mcq-val"><span class="math">2 rad/s</span></span>
+            </button>
+            <button type="button" class="classic-mcq-btn" data-mcq="c">
+              <span class="mcq-letter">C</span>
+              <span class="mcq-val"><span class="math">4 rad/s</span></span>
+            </button>
+            <button type="button" class="classic-mcq-btn" data-mcq="d">
+              <span class="mcq-letter">D</span>
+              <span class="mcq-val"><span class="math">√2 rad/s</span></span>
+            </button>
+          </div>
+
+          <div class="classic-feedback-bar" id="classic-feedback-bar">
+            <p class="classic-feedback-text" id="classic-feedback-text">
+              Pick an option above if you want to solve it directly — or flip on Interactive 3D Mode if it feels tricky!
+            </p>
+            <button type="button" class="classic-launch-btn" id="btn-classic-launch">
+              <span>✦ Switch to Interactive 3D Mode</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <!-- LAYER 1: Full-Bleed 100vw x 100dvh Animated Physics Stage -->
     <div class="cinema-stage" id="cinema-stage">
       <canvas
@@ -4493,6 +5239,22 @@ svg *:focus {
     <!-- LAYER 2: Transparent Floating Whisper Top Bar (Plain-English Glass Pills) -->
     <header class="whisper-bar" role="banner">
       <div class="whisper-left">
+        <button
+          type="button"
+          class="mode-return-pill"
+          id="btn-mode-classic"
+          aria-label="Switch back to Classic Question view"
+          title="Switch back to Classic MCQ Question view"
+        >
+          <span class="pill-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.5" y="2.5" width="11" height="11" rx="2"/>
+              <path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/>
+            </svg>
+          </span>
+          <span class="pill-text-long">Classic</span>
+        </button>
+
         <button
           type="button"
           class="step-pill-btn"
@@ -5631,8 +6393,8 @@ svg *:focus {
     if (this.mode === 'slice_mass' || this.mode === 'slice_tensions') {
       return baseSol.omegaMax * (0.72 + 0.14 * this.progress);
     }
-    if (this.mode === 'half_ring_cm') {
-      return baseSol.omegaMax * 0.85;
+    if (this.mode === 'half_ring_cm' || this.mode === 'cross_section_3d') {
+      return baseSol.omegaMax * (0.72 + 0.22 * this.progress);
     }
     if (this.mode === 'cancel_fusion') {
       // Calm balanced equilibrium at ω_max until victory snap (> SNAP_PROGRESS)
@@ -6032,6 +6794,11 @@ svg *:focus {
       targetZoom = 1.0;
       targetRPx = clamp(minDim * (compact ? 0.33 : 0.31), 84, 186);
       targetCY = arenaCY + arenaH * 0.08;
+    } else if (m === 'cross_section_3d') {
+      targetTilt = 0.55;
+      targetZoom = 1.15;
+      targetRPx = clamp(minDim * (compact ? 0.34 : 0.36), 92, 220);
+      targetCY = arenaCY + (compact ? 4 : 6);
     } else {
       // top_beacons, hypothesis_select
       targetTilt = 1.0;
@@ -6197,7 +6964,8 @@ svg *:focus {
       'slice_tensions',
       'cancel_fusion',
       'twist_sandbox',
-      'half_ring_cm'
+      'half_ring_cm',
+      'cross_section_3d'
     ];
     this.mode = validModes.indexOf(mode) >= 0 ? mode : 'spin_3d';
 
@@ -6678,11 +7446,17 @@ svg *:focus {
         ? Math.min(cy, H - safe.bottom - 38)
         : cy;
 
-    // 2. ring_rim_top (in spin_3d, clears the compact ω spindle arrow cleanly)
-    const rimTopY =
+    // 2. ring_rim_top (in spin_3d clears ω spindle; in cross_section_3d sits cleanly BELOW cutaway cylinder!)
+    let rimTopY =
       this.mode === 'spin_3d'
         ? cy - ry - (compact ? 28 : 34)
         : cy - ry;
+    if (this.mode === 'cross_section_3d') {
+      const areaS = clamp(this.params.areaScale, 0.5, 2.5);
+      const cRy = clamp((compact ? 38 : 54) * Math.sqrt(areaS), 30, compact ? 58 : 82);
+      const cutMidY = compact ? safe.top + 128 : Math.max(safe.top + 132, H * 0.295);
+      rimTopY = Math.min(H - safe.bottom - 20, cutMidY + cRy + (compact ? 42 : 52));
+    }
 
     // 3. radius_mid (along the LEFT horizontal radius so it never collides with rim_right!)
     const radiusMidX = cx - rx * 0.52;
@@ -8430,11 +9204,13 @@ svg *:focus {
       ctx.restore();
     }
 
-    // 3. Glowing magnified top arc slice ds = r dθ!
+    // 3. True 3D Shaded Curved Metallic Tube Segment (ds = r dθ, cross-section A)
     const sliceCol =
       dsStyle.focused || flashSlice > 0.1 ? pal.emeraldBright : pal.cobaltBright;
     const sliceGlow =
       dsStyle.focused || flashSlice > 0.1 ? pal.emeraldGlow : pal.cobaltGlow;
+    const tubeThick = Math.max(12.5, wireW * 1.55);
+    // Outer soft volumetric glow behind 3D curved tube
     this._drawRingArc(
       cx,
       cy,
@@ -8444,31 +9220,89 @@ svg *:focus {
       aRight,
       sliceCol,
       sliceGlow,
-      wireW + (dsStyle.focused ? 2.6 : 0.8),
+      tubeThick + (dsStyle.focused ? 4.0 : 1.6),
+      dsStyle.alpha * 0.92
+    );
+    // Deep metallic cylinder lower shadow bevel
+    this._drawRingArc(
+      cx,
+      cy + tubeThick * 0.18,
+      rx,
+      ry,
+      aLeft,
+      aRight,
+      this.theme === 'dark' ? 'rgba(6, 16, 30, 0.58)' : 'rgba(15, 23, 42, 0.24)',
+      null,
+      tubeThick * 0.62,
+      dsStyle.alpha
+    );
+    // Crisp specular metallic crest highlight along top of curved cylinder
+    this._drawRingArc(
+      cx,
+      cy - tubeThick * 0.22,
+      rx,
+      ry,
+      aLeft + 0.015,
+      aRight - 0.015,
+      this.theme === 'dark' ? 'rgba(248, 250, 252, 0.52)' : 'rgba(255, 255, 255, 0.78)',
+      null,
+      Math.max(2.4, tubeThick * 0.24),
       dsStyle.alpha
     );
 
-    // Subtle 3D wire cross-section disc A at the LEFT cut end (scales with areaScale!)
-    const discRx = clamp(wireW * 0.38, 3.2, 7.5);
-    const discRy = clamp(wireW * 0.62, 5.2, 11.5);
+    // Animated glowing interior mass particles inside the 3D slice volume (showing dm = ρ · A · ds!)
+    ctx.save();
+    ctx.globalAlpha = dsStyle.alpha * 0.85;
+    const dotCount = Math.round(7 + clamp(this.params.areaScale, 1, 2.5) * 3);
+    for (let i = 0; i < dotCount; i++) {
+      const u = (i + 0.5) / dotCount;
+      const ang = lerp(aLeft + 0.04, aRight - 0.04, u);
+      const radialOff = Math.sin(this._ambientTime * 2.2 + i * 1.7) * (tubeThick * 0.2);
+      const px = cx + Math.cos(ang) * (rx + radialOff);
+      const py = cy + Math.sin(ang) * (ry + radialOff);
+      ctx.beginPath();
+      ctx.arc(px, py, 1.85, 0, Math.PI * 2);
+      ctx.fillStyle = this.theme === 'dark' ? '#E0F2FE' : '#FFFFFF';
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // True 3D Circular Cross-Section End-Cap (Area A) at LEFT cut face with concentric ring shading
+    const discRx = clamp(tubeThick * 0.34, 4.4, 9.8);
+    const discRy = clamp(tubeThick * 0.54, 6.8, 15.2);
     ctx.save();
     ctx.translate(lx, ly);
     ctx.rotate(-halfPhi);
+    const capGrad = ctx.createRadialGradient(-discRx * 0.25, -discRy * 0.25, 1, 0, 0, discRy);
+    capGrad.addColorStop(0, pal.amberBright);
+    capGrad.addColorStop(0.55, pal.amberFill);
+    capGrad.addColorStop(1, pal.amber);
     ctx.beginPath();
     ctx.ellipse(0, 0, discRx, discRy, 0, 0, Math.PI * 2);
-    ctx.fillStyle = pal.amberFill;
+    ctx.fillStyle = capGrad;
     ctx.fill();
-    ctx.strokeStyle = pal.amber;
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = pal.amberBright;
+    ctx.lineWidth = 1.9;
+    ctx.stroke();
+    // Inner cross-section area grid ring
+    ctx.beginPath();
+    ctx.ellipse(0, 0, discRx * 0.52, discRy * 0.52, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = this.theme === 'dark' ? 'rgba(255,255,255,0.45)' : 'rgba(15,23,42,0.32)';
+    ctx.lineWidth = 1.0;
     ctx.stroke();
     ctx.restore();
 
-    // Right cut end crisp cap
+    // Matching 3D Circular Cross-Section End-Cap at RIGHT cut face
     ctx.save();
+    ctx.translate(rxx, ryy);
+    ctx.rotate(halfPhi);
     ctx.beginPath();
-    ctx.arc(rxx, ryy, wireW * 0.48, 0, Math.PI * 2);
-    ctx.fillStyle = sliceCol;
+    ctx.ellipse(0, 0, discRx * 0.92, discRy * 0.92, 0, 0, Math.PI * 2);
+    ctx.fillStyle = this.theme === 'dark' ? 'rgba(56, 189, 248, 0.34)' : 'rgba(37, 99, 235, 0.25)';
     ctx.fill();
+    ctx.strokeStyle = sliceCol;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
     ctx.restore();
 
     // 4. Inward centripetal acceleration / force arrow ω²r pointing straight toward center O
@@ -8597,8 +9431,51 @@ svg *:focus {
     ctx.setLineDash([]);
     ctx.restore();
 
-    // 2. Glowing top arc slice dθ
-    this._drawRingArc(cx, cy, rx, ry, aLeft, aRight, pal.cobaltBright, pal.cobaltGlow, wireW, 1.0);
+    // 2. True 3D Shaded Curved Top Arc Slice dθ + Glowing Cut-Face End-Caps & Emerging Tension Fibers
+    const tubeW = Math.max(11.5, wireW * 1.48);
+    this._drawRingArc(cx, cy, rx, ry, aLeft, aRight, pal.cobaltBright, pal.cobaltGlow, tubeW, 1.0);
+    this._drawRingArc(
+      cx,
+      cy - tubeW * 0.22,
+      rx,
+      ry,
+      aLeft + 0.015,
+      aRight - 0.015,
+      this.theme === 'dark' ? 'rgba(248, 250, 252, 0.50)' : 'rgba(255, 255, 255, 0.76)',
+      null,
+      Math.max(2.2, tubeW * 0.22),
+      1.0
+    );
+    // 3D circular cut faces at left & right cut ends showing where internal stress σ = T/A pulls!
+    const capRx = clamp(tubeW * 0.32, 4.0, 8.6);
+    const capRy = clamp(tubeW * 0.52, 6.4, 13.5);
+    const drawCutCap = (px, py, rotAng, dirSign) => {
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(rotAng);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, capRx, capRy, 0, 0, Math.PI * 2);
+      ctx.fillStyle = pal.amberFill;
+      ctx.fill();
+      ctx.strokeStyle = pal.amberBright;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      // 3 emerging internal micro-tension fibers pulling evenly across face A -> coalescing into T
+      ctx.strokeStyle = pal.amberBright;
+      ctx.lineWidth = 1.15;
+      ctx.globalAlpha = 0.72;
+      const pulse = 2.0 * Math.sin(this._ambientTime * 4.0);
+      for (let k = -1; k <= 1; k++) {
+        const fy = k * (capRy * 0.48);
+        ctx.beginPath();
+        ctx.moveTo(0, fy);
+        ctx.lineTo(dirSign * (16 + pulse), fy * 0.45);
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+    drawCutCap(lx, ly, -halfPhi, -1);
+    drawCutCap(rxx, ryy, halfPhi, 1);
 
     // 3. Tangent Tension Vector Length & Decomposition
     // Tangent at left cut end points left and DOWN by angle halfPhi: (-cos(halfPhi), +sin(halfPhi))
@@ -9185,6 +10062,258 @@ svg *:focus {
     }
   };
 
+  /** Mode 11: 'cross_section_3d' — True 3D Microscopic Wire Cross-Section Cutaway (Explaining σ = T / A & Area Cancellation!) */
+  RingCanvas.prototype._renderCrossSection3D = function (geom, sol, thermal, nowTs) {
+    const ctx = this.ctx;
+    const pal = PALETTES[this.theme];
+    const isDark = this.theme !== 'light';
+    const { cx, cy, W, H, safe, compact } = geom;
+
+    const openFrac = clamp(0.28 + 0.72 * easeOutCubic(clamp(this.progress, 0, 1)), 0.25, 1.0);
+    const areaScale = clamp(this.params.areaScale, 0.5, 2.5);
+    const radiusScale = Math.sqrt(areaScale);
+
+    const cylRy = clamp((compact ? 38 : 54) * radiusScale, 30, compact ? 58 : 82);
+    const cylRx = cylRy * 0.42;
+    const halfLen = clamp(compact ? 74 : 138, 66, 162);
+    const splitGap = (compact ? 46 : 82) * openFrac;
+    const midY = compact ? safe.top + 128 : Math.max(safe.top + 132, H * 0.295);
+
+    const leftFaceX = cx - splitGap * 0.5;
+    const rightFaceX = cx + splitGap * 0.5;
+    const leftOuterX = leftFaceX - halfLen;
+    const rightOuterX = rightFaceX + halfLen;
+
+    this._hotspots.arc_slice = { type: 'circle', x: leftFaceX, y: midY, r: cylRy * 0.9 };
+    this._hotspots.tension_arrows = { type: 'segment', x1: leftFaceX, y1: midY, x2: rightFaceX, y2: midY, tol: cylRy * 0.7 };
+
+    // 1. Mini 3D Ring Context Inset (top-left of safe arena) with zoom leader rays to the 3D cut wire
+    if (!compact) {
+      const insetX = safe.left + 84;
+      const insetY = safe.top + 54;
+      const insetRx = 50;
+      const insetRy = 19;
+      ctx.save();
+      ctx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(37, 99, 235, 0.14)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(insetX + 12, insetY - insetRy);
+      ctx.lineTo(leftOuterX, midY - cylRy);
+      ctx.moveTo(insetX + 12, insetY - insetRy + 6);
+      ctx.lineTo(leftOuterX, midY + cylRy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.ellipse(insetX, insetY, insetRx, insetRy, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = pal.cobalt;
+      ctx.lineWidth = 3.0;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(insetX + 12, insetY - insetRy, 7, 0, Math.PI * 2);
+      ctx.fillStyle = pal.amberFill;
+      ctx.fill();
+      ctx.strokeStyle = pal.amberBright;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.font = FONT_UI_SM;
+      ctx.fillStyle = pal.inkMuted;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('100× Zoom Into Wire', insetX, insetY + insetRy + 8);
+      ctx.restore();
+    }
+
+    const drawCylinderHalf = (xStart, xEnd, isLeft) => {
+      const grad = ctx.createLinearGradient(0, midY - cylRy, 0, midY + cylRy);
+      if (isDark) {
+        grad.addColorStop(0.0, '#1E3A5F');
+        grad.addColorStop(0.24, '#38BDF8');
+        grad.addColorStop(0.42, '#7DD3FC');
+        grad.addColorStop(0.68, '#0E4F7E');
+        grad.addColorStop(1.0, '#091B30');
+      } else {
+        grad.addColorStop(0.0, '#1D4ED8');
+        grad.addColorStop(0.24, '#60A5FA');
+        grad.addColorStop(0.42, '#BFDBFE');
+        grad.addColorStop(0.72, '#2563EB');
+        grad.addColorStop(1.0, '#1E3A8A');
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      if (isLeft) {
+        ctx.ellipse(xStart, midY, cylRx, cylRy, 0, Math.PI * 0.5, Math.PI * 1.5);
+        ctx.lineTo(xEnd, midY - cylRy);
+        ctx.ellipse(xEnd, midY, cylRx, cylRy, 0, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.closePath();
+      } else {
+        ctx.ellipse(xStart, midY, cylRx, cylRy, 0, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.lineTo(xEnd, midY + cylRy);
+        ctx.ellipse(xEnd, midY, cylRx, cylRy, 0, Math.PI * 0.5, -Math.PI * 0.5, true);
+        ctx.closePath();
+      }
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = isDark ? 'rgba(125, 211, 252, 0.52)' : 'rgba(30, 64, 175, 0.45)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      const massDots = Math.round(6 * areaScale);
+      ctx.fillStyle = isDark ? 'rgba(224, 242, 254, 0.44)' : 'rgba(255, 255, 255, 0.58)';
+      for (let i = 0; i < massDots; i++) {
+        const fx = lerp(xStart, xEnd, ((i * 0.37) % 0.72) + 0.14);
+        const fy = midY + Math.sin(i * 2.3 + this._ambientTime * 1.4) * (cylRy * 0.62);
+        ctx.beginPath();
+        ctx.arc(fx, fy, 2.0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    // 2. Left Half + Exposed Circular Cross-Section Face A
+    drawCylinderHalf(leftOuterX, leftFaceX, true);
+
+    ctx.save();
+    const faceGrad = ctx.createRadialGradient(
+      leftFaceX - cylRx * 0.25,
+      midY - cylRy * 0.28,
+      2,
+      leftFaceX,
+      midY,
+      cylRy
+    );
+    if (isDark) {
+      faceGrad.addColorStop(0, 'rgba(253, 230, 138, 0.54)');
+      faceGrad.addColorStop(0.55, 'rgba(251, 191, 36, 0.24)');
+      faceGrad.addColorStop(1, 'rgba(217, 119, 6, 0.44)');
+    } else {
+      faceGrad.addColorStop(0, 'rgba(254, 215, 170, 0.88)');
+      faceGrad.addColorStop(0.55, 'rgba(251, 146, 60, 0.44)');
+      faceGrad.addColorStop(1, 'rgba(234, 88, 12, 0.54)');
+    }
+    ctx.beginPath();
+    ctx.ellipse(leftFaceX, midY, cylRx, cylRy, 0, 0, Math.PI * 2);
+    ctx.fillStyle = faceGrad;
+    ctx.fill();
+    ctx.strokeStyle = pal.amberBright;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    ctx.strokeStyle = isDark ? 'rgba(253, 230, 138, 0.35)' : 'rgba(154, 52, 18, 0.28)';
+    ctx.lineWidth = 1.0;
+    for (const frac of [0.38, 0.70]) {
+      ctx.beginPath();
+      ctx.ellipse(leftFaceX, midY, cylRx * frac, cylRy * frac, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3. Right Half Barrel + Cut Face Outline
+    drawCylinderHalf(rightFaceX, rightOuterX, false);
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(rightFaceX, midY, cylRx, cylRy, 0, 0, Math.PI * 2);
+    ctx.fillStyle = isDark ? 'rgba(251, 191, 36, 0.14)' : 'rgba(234, 88, 12, 0.16)';
+    ctx.fill();
+    ctx.strokeStyle = pal.amber;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. Distributed Internal Tension Fibers Across Cut Face Area A (7 at 1x -> 13 at 2x!)
+    const fiberCoords = areaScale >= 1.5
+      ? [
+          [0, 0],
+          [0, -0.72], [0, 0.72], [0, -0.36], [0, 0.36],
+          [-0.48, -0.45], [-0.48, 0.45], [0.48, -0.45], [0.48, 0.45],
+          [-0.65, 0], [0.65, 0], [-0.3, -0.76], [0.3, 0.76]
+        ]
+      : [
+          [0, 0],
+          [0, -0.62], [0, 0.62],
+          [-0.46, -0.34], [-0.46, 0.34],
+          [0.46, -0.34], [0.46, 0.34]
+        ];
+    const pulseShift = Math.sin(this._ambientTime * 3.8) * 2.8;
+    const fiberCol = sol.stressRatio >= 0.85 ? pal.coral : pal.amberBright;
+    const fiberGlow = sol.stressRatio >= 0.85 ? pal.coralGlow : pal.amberGlow;
+
+    for (let i = 0; i < fiberCoords.length; i++) {
+      const [nx, ny] = fiberCoords[i];
+      const fx1 = leftFaceX + nx * cylRx;
+      const fy = midY + ny * cylRy;
+      const fx2 = rightFaceX + nx * cylRx;
+      this._drawArrow(
+        fx1 + 2,
+        fy,
+        fx2 - 3 + pulseShift * 0.4,
+        fy,
+        fiberCol,
+        areaScale >= 1.5 ? 1.85 : 2.1,
+        null,
+        i === 0 ? fiberGlow : null,
+        0.92
+      );
+    }
+
+    // 5. Outward Macro Tension Pull Arrows T at Both Ends
+    const macroLen = compact ? 34 : 54;
+    this._drawArrow(leftOuterX - cylRx - 4, midY, leftOuterX - cylRx - macroLen, midY, pal.amber, 3.0, null, pal.amberGlow, 0.95);
+    this._drawArrow(rightOuterX + cylRx + 4, midY, rightOuterX + cylRx + macroLen, midY, pal.amber, 3.0, null, pal.amberGlow, 0.95);
+
+    // 6. Clean Pedagogical Pills
+    this._drawPill(
+      areaScale >= 1.5 ? 'Area = 2A (2× internal fibers!)' : 'Cross-section Area A',
+      leftFaceX,
+      midY - cylRy - (compact ? 22 : 28),
+      {
+        align: 'center',
+        font: FONT_UI_SM,
+        color: pal.amber,
+        border: pal.amber,
+        padX: 9,
+        padY: 3,
+        glow: true
+      }
+    );
+
+    this._drawPill(
+      'Stress σ = T / A (pull per unit area)',
+      cx,
+      midY + cylRy + (compact ? 26 : 34),
+      {
+        align: 'center',
+        font: FONT_MATH,
+        color: pal.emeraldBright,
+        border: pal.emerald,
+        padX: 11,
+        padY: 4,
+        glow: true
+      }
+    );
+
+    this._drawPill('T', leftOuterX - cylRx - macroLen * 0.55, midY - 22, {
+      align: 'center',
+      font: FONT_MATH,
+      color: pal.amber,
+      border: pal.amber,
+      padX: 7,
+      padY: 2
+    });
+    this._drawPill('T', rightOuterX + cylRx + macroLen * 0.55, midY - 22, {
+      align: 'center',
+      font: FONT_MATH,
+      color: pal.amber,
+      border: pal.amber,
+      padX: 7,
+      padY: 2
+    });
+  };
+
   // -------------------------------------------------------------------------
   // 11. Master Frame Renderer
   // -------------------------------------------------------------------------
@@ -9238,6 +10367,8 @@ svg *:focus {
       this._renderTwistSandbox(geom, sol, thermal);
     } else if (this.mode === 'half_ring_cm') {
       this._renderHalfRingCM(geom);
+    } else if (this.mode === 'cross_section_3d') {
+      this._renderCrossSection3D(geom, sol, thermal, nowTs);
     } else {
       this._renderSpin3D(geom, sol, thermal, nowTs);
     }
@@ -9433,16 +10564,16 @@ svg *:focus {
     },
     tensile_stress: {
       id: 'tensile_stress',
-      title: 'Breaking Tensile Stress σ',
-      badge: 'Strength',
-      summary: 'Maximum pulling force per unit cross-section area the wire can survive before snapping.',
-      bodyHtml: `<p>Stress is ${pill(`${m('σ = ')}${frac(m('T'), m('A'))}`, 'b')}. A thicker wire holds more force ${m('T')}, yet snaps at the same stress ${m('σ')}!</p>`,
-      canvasMode: 'spin_3d',
+      title: 'Breaking Tensile Stress σ (Inside the Wire Cut)',
+      badge: '3D Cross-Section',
+      summary: 'Slice the wire open to see internal atomic fibers pulling across circular face Area A.',
+      bodyHtml: `<p>Every internal fiber across face ${pill(m('A'), 'a')} carries a share of total tension ${hlB(m('T'))}. Stress ${pill(`${m('σ = ')}${frac(m('T'), m('A'))}`, 'b')} measures how hard each square meter of face is stretched!</p>`,
+      canvasMode: 'cross_section_3d',
       canvasParams: { sigmaOverRho: 4, r: 1, areaScale: 1, omega: 1.92 },
       flash: 'rim',
       followUps: [
-        { label: 'What even IS tensile stress σ?', intent: 'hint', target: 'det_1_what_is_stress' },
-        { label: 'Why does wire thickness A cancel?', intent: 'understand', target: 'det_1_why_area_cancels' },
+        { label: 'Zoom inside the 3D wire cross-section 🔍', intent: 'hint', target: 'det_1_what_is_stress' },
+        { label: 'See why 2× wire area A cancels in 3D', intent: 'understand', target: 'det_1_why_area_cancels' },
         { label: 'Compare Steel vs Carbon Fiber →', intent: 'whatif', target: 'det_5_steel_vs_carbon' },
       ],
     },
@@ -9496,13 +10627,13 @@ svg *:focus {
       id: 'ring_rim',
       title: 'Stressed Wire Rim',
       badge: 'On Stage',
-      summary: 'Glows cyan → amber → coral as internal stress σ = ρ r² ω² climbs toward snapping.',
-      bodyHtml: `<p>Stress grows with ${pill(m('ω²'), 'warn')}! At ${m('ω = 1 rad/s')}, stress is only 25%; at ${m('2 rad/s')}, it hits 100% and snaps!</p>`,
-      canvasMode: 'spin_3d',
+      summary: 'Glows cyan → amber → coral as internal fiber stress σ = T/A climbs toward snapping.',
+      bodyHtml: `<p>Inside this metal rim, atomic fibers pull across face area ${m('A')} to hold the ring together. At ${m('ω = 2 rad/s')}, fiber stress hits 100% and snaps!</p>`,
+      canvasMode: 'cross_section_3d',
       flash: 'rim',
       followUps: [
+        { label: 'Zoom inside the 3D wire cross-section 🔍', intent: 'hint', target: 'det_1_what_is_stress' },
         { label: 'Why does thicker wire snap at same ω?', intent: 'understand', target: 'det_1_why_area_cancels' },
-        { label: 'What is tensile stress σ = T/A?', intent: 'hint', target: 'det_1_what_is_stress' },
         { label: 'Test 2× thicker wire in Twists →', intent: 'whatif', target: 'stage_6' },
       ],
     },
@@ -9895,27 +11026,28 @@ svg *:focus {
       stage: 1,
       kind: 'detour',
       shortLabel: 'What Is Stress',
-      title: 'Tensile Stress σ = Pull Per Area',
-      subtitle: 'Think of rope strength per single strand.',
-      badge: 'Core Concept',
-      microPrompt: `Tension ${m('T')} is the total pull in Newtons. Stress ${m('σ')} is how much pull each square meter of wire cross-section bears.`,
+      title: 'Inside the Wire Cut: Where Stress σ Forms',
+      subtitle: 'Watch the 3D cross-section split open behind this sheet!',
+      badge: '3D Cross-Section',
+      microPrompt: `Slice the spinning wire open! Total tension ${m('T')} is not a single string—it is thousands of tiny atomic bonds pulling across circular face area ${m('A')}.`,
       revealChunks: 3,
-      canvasMode: 'spin_3d',
-      canvasParams: { sigmaOverRho: 4, r: 1, areaScale: 2, omega: 1.8 },
-      canvasProgress: 0.88,
-      bodyHtml: `<p>Two identical ropes hold ${m('2×')} the force, yet each strand feels the exact same stress!</p>
-        ${eq(`${hlB(m('σ'))} ${m('=')} ${frac(hlB(m('T')), hlM(m('A')))} &nbsp;⇒&nbsp; ${m('T<sub>max</sub> = σ A')}`)}`,
+      canvasMode: 'cross_section_3d',
+      canvasParams: { sigmaOverRho: 4, r: 1, areaScale: 1, omega: 1.85 },
+      canvasProgress: 0.95,
+      bodyHtml: `<p>Each glowing arrow inside the cut face is a bundle of metal bonds resisting the spin. <strong>Tensile stress</strong> ${hlB(m('σ'))} is the pulling force packed onto each unit of face area ${hlM(m('A'))}:</p>
+        ${eq(`${hlB(m('σ'))} ${m('=')} ${frac(hlB(m('T')), hlM(m('A')))} &nbsp;⇒&nbsp; ${m('T<sub>max</sub> = σ A')}`)}
+        <p>When each single fiber reaches its breaking load ${hlB(m('σ'))}, the whole wire tears right across this circular face!</p>`,
       choices: [
         {
-          label: 'Aha! Show why area A cancels →',
-          studentEcho: 'Aha! So how does wire area A cancel out completely?',
+          label: 'Now double Area A in 3D (see why A cancels!) →',
+          studentEcho: 'That 3D cut makes σ = T/A crystal clear! Now show me 2× area in 3D!',
           intent: 'understand',
           role: 'primary',
           target: 'det_1_why_area_cancels',
         },
         {
           label: 'Back to Step 1 Clues →',
-          studentEcho: 'That’s super clear! Let’s spot the clues next.',
+          studentEcho: 'Super clear! Let’s spot the clues next.',
           intent: 'action',
           role: 'primary',
           isBack: true,
@@ -9944,23 +11076,23 @@ svg *:focus {
       stage: 1,
       kind: 'detour',
       shortLabel: 'Area Cancels',
-      title: 'Why 2× Thicker Wire Still Snaps at 2 rad/s',
-      subtitle: 'Double strength meets double mass!',
-      badge: 'Big Insight',
-      microPrompt: `Making the wire ${m('2×')} thicker is like spinning two identical rings glued side by side!`,
+      title: '3D Proof: Why 2× Thicker Wire Still Snaps at 2 rad/s',
+      subtitle: 'Watch the cross-section inflate: 2× pulling fibers meet 2× mass!',
+      badge: '3D Cross-Section',
+      microPrompt: `Look at the inflated 3D cut face behind this sheet: doubling face area ${m('A → 2A')} packs twice as many glowing tension fibers across the cut!`,
       revealChunks: 3,
-      canvasMode: 'spin_3d',
+      canvasMode: 'cross_section_3d',
       canvasParams: { sigmaOverRho: 4, r: 1, areaScale: 2, omega: 1.9 },
-      canvasProgress: 0.9,
-      bodyHtml: `<p>Each ring still has to hold up its own weight—gluing them together changes nothing about when they break!</p>
+      canvasProgress: 0.96,
+      bodyHtml: `<p>Every extra fiber across the wider face adds pulling strength—<strong>but</strong> it also drags its own row of heavy metal atoms around the circle! It is like spinning two identical rings glued side by side:</p>
         ${compare([
-          { html: `Strength: ${m('2× (σ · 2A)')}`, tone: 'ok' },
-          { html: `Mass to spin: ${m('2× (ρ · 2A)')}`, tone: 'warn' },
+          { html: `Cross-section fibers: ${m('2× (σ · 2A)')}`, tone: 'ok' },
+          { html: `Interior mass atoms: ${m('2× (ρ · 2A)')}`, tone: 'warn' },
         ])}`,
       choices: [
         {
           label: 'Mind blown! Spot the clues →',
-          studentEcho: 'Two rings glued side by side—genius! Let’s spot the clues.',
+          studentEcho: '2× fibers vs 2× interior atoms—genius! Let’s spot the clues.',
           intent: 'action',
           role: 'primary',
           target: 'stage_1_clues',
@@ -10862,15 +11994,15 @@ svg *:focus {
       stage: 3,
       kind: 'detour',
       shortLabel: 'Wire Volume',
-      title: 'Thin Wire Volume: dV = A · r dθ',
-      subtitle: 'Curvature vanishes on a microscopic slice.',
-      badge: 'Geometry',
-      microPrompt: `Since the wire is thin compared to radius ${m('r')}, a tiny arc of angle ${m('dθ')} bends almost zero!`,
+      title: 'Inside the 3D Tube: Volume dV = A · r dθ',
+      subtitle: 'Watch circular face Area A extrude along tiny length r dθ!',
+      badge: '3D Cross-Section',
+      microPrompt: `Zoom right onto the wire’s circular cross-section face ${m('A')}! Because the wire is thin, a tiny arc of length ${m('r dθ')} behaves like a straight micro-cylinder.`,
       revealChunks: 4,
-      canvasMode: 'slice_mass',
-      canvasParams: { sigmaOverRho: 4, r: 1, areaScale: 1.6, omega: 1.6 },
-      canvasProgress: 0.5,
-      bodyHtml: `<p>Just like a tiny tube of length ${m('r dθ')} and face area ${m('A')}, its volume is ${pill(m('dV = A r dθ'), 'a')} and mass is ${pill(m('dm = ρ A r dθ'), 'ok')}.</p>`,
+      canvasMode: 'cross_section_3d',
+      canvasParams: { sigmaOverRho: 4, r: 1, areaScale: 1.5, omega: 1.6 },
+      canvasProgress: 0.92,
+      bodyHtml: `<p>Sweep that glowing circular face ${pill(m('A'), 'a')} along arc length ${pill(m('r dθ'), 'a')} to pack volume ${pill(m('dV = A r dθ'), 'a')}. Multiply by density ${m('ρ')} to count every metal atom inside: ${pill(m('dm = ρ A r dθ'), 'ok')}!</p>`,
       choices: [
         {
           label: 'Got it! Back to Step 3 →',
@@ -11579,15 +12711,15 @@ svg *:focus {
       stage: 5,
       kind: 'detour',
       shortLabel: 'Easy Cancel',
-      title: 'Balance-Scale Cancellation in 3 Lines',
-      subtitle: 'Same piece on both sides? Wipe it off!',
+      title: 'Balance-Scale Cancel & 3D Stress Cut',
+      subtitle: 'Watch dθ and circular face Area A drop cleanly off both sides!',
       badge: 'ELI12 Hint · Step 5',
-      microPrompt: `Think of an old-school balance scale: ${m('T dθ')} sits on the left, and ${m('ρ A r² ω² dθ')} sits on the right!`,
+      microPrompt: `Behind this sheet, total tension ${m('T')} spreads across circular face ${m('A')}. Dividing both sides by ${m('A')} zooms straight into the stress on a single fiber!`,
       revealChunks: 4,
-      canvasMode: 'cancel_fusion',
+      canvasMode: 'cross_section_3d',
       canvasParams: { sigmaOverRho: 4, r: 1, areaScale: 1, omega: 1.9 },
-      canvasProgress: 0.75,
-      bodyHtml: `<p><strong>1.</strong> Divide by ${hlM(m('dθ'))}: ${m('T = ρ A r² ω²')}. <strong>2.</strong> Divide by ${hlM(m('A'))}: ${m('σ = ρ r² ω²')}. <strong>3.</strong> Root both sides: ${pill(m('ω = 2 rad/s'), 'ok')}!</p>`,
+      canvasProgress: 0.94,
+      bodyHtml: `<p><strong>1.</strong> Cancel slice angle ${hlM(m('dθ'))}: ${m('T = ρ A r² ω²')}. <strong>2.</strong> Divide by cut face ${hlM(m('A'))} to get pull-per-area ${hlB(m('σ = T/A'))}: ${m('σ = ρ r² ω²')}. <strong>3.</strong> Root both sides: ${pill(m('ω = 2 rad/s'), 'ok')}!</p>`,
       choices: [
         {
           label: 'Crystal clear! Back to Tap-to-Cancel →',
@@ -12091,14 +13223,14 @@ svg *:focus {
       stage: 6,
       kind: 'detour',
       shortLabel: '2× Wire Proof',
-      title: 'Twist 1 Proof: 2× Thicker Wire Cancels 1:1',
-      subtitle: 'Area A sits cleanly on both sides.',
-      badge: 'Twist 1 Deep Dive',
-      microPrompt: `Replace ${m('A')} with ${m('2A')} in both breaking tension and centripetal force—watch the ${m('2')} drop right out!`,
+      title: 'Twist 1 Proof: 2× Thicker 3D Cut Cancels 1:1',
+      subtitle: 'Watch 2× internal fibers balance 2× interior metal atoms.',
+      badge: '3D Cross-Section',
+      microPrompt: `Inside the inflated 3D wire cut, replacing ${m('A')} with ${m('2A')} doubles both pulling fibers and heavy mass—watch the ${m('2')} drop right out!`,
       revealChunks: 4,
-      canvasMode: 'twist_sandbox',
+      canvasMode: 'cross_section_3d',
       canvasParams: { sigmaOverRho: 4, r: 1, areaScale: 2, omega: 1.85 },
-      canvasProgress: 0.9,
+      canvasProgress: 0.96,
       bodyHtml: `<p>Both sides double identically, so breaking speed stays locked at ${pill(m('2.00 rad/s'), 'ok')}:</p>
         ${eq(`${m('(σ · 2A) dθ = ρ (2A) r² ω² dθ')} &nbsp;⇒&nbsp; ${m('σ = ρ r² ω²')}`)}`,
       choices: [
@@ -12294,8 +13426,8 @@ svg *:focus {
     stage_1: 'Ring spins toward snap — does a 2× thicker wire survive faster?',
     stage_1_clues: 'Tilt top-down: tap both glowing beacons to save radius and stress.',
     det_1_eli12_start: 'Spinning faster pulls every piece of wire outward until it snaps.',
-    det_1_what_is_stress: 'Tensile stress σ is pulling force per cross-section area: σ = T/A.',
-    det_1_why_area_cancels: 'Doubling wire area doubles both strength and mass — an exact tie.',
+    det_1_what_is_stress: 'Slice the wire open: internal atomic fibers pull across face Area A!',
+    det_1_why_area_cancels: 'Inflating face Area A doubles both pulling fibers and heavy atoms!',
     det_1_ignore_gravity: 'No gravity keeps every force flat inside the ring’s horizontal plane.',
     det_1_centripetal_pull: 'Inertia pushes wire straight; internal tension curves it into a circle.',
     det_1_density_rho: 'Denser metal carries more inertia, so only σ/ρ decides breaking speed.',
@@ -12312,18 +13444,18 @@ svg *:focus {
     det_2_strategy_plan: 'Three moves: slice mass, two inward tensions, then cancel dθ and A.',
 
     // Stage 3 (9)
-    stage_3: 'Macro-zoom on tiny arc dθ: pick its length to find slice mass.',
+    stage_3: 'Zoom onto the 3D wire tube: pick its length to weigh dm!',
     stage_3_eq1: 'Equation ① unlocked: centripetal force needed is ρ A r² ω² dθ!',
     det_3_eli12_slice: 'A hair-thin wire slice acts like a tiny cylinder of length r dθ.',
     det_3_why_rdtheta: 'By radian definition, any tiny angle dθ spans arc length ds = r dθ.',
     det_3_why_radians: 'Radians keep both ds = r dθ and sin(dθ/2) ≈ dθ/2 spotless.',
-    det_3_volume_wire: 'Thin wire slice volume equals cross-section area A times length r dθ.',
+    det_3_volume_wire: 'Circular face A swept along arc r dθ packs volume A r dθ.',
     det_3_why_omega2r: 'Plugging rim speed v = ωr into v²/r gives centripetal acceleration ω²r.',
     det_3_slice_numbers: 'A 1° slice on a 1 m ring is just 1.75 cm long.',
     det_3_centrifugal: 'Inward centripetal and outward centrifugal views give the exact same equation.',
 
     // Stage 4 (9)
-    stage_4: 'Two tangent tensions tilt inward by dθ/2 — check their sideways pulls!',
+    stage_4: 'Internal fibers emerge across both 3D cut faces — check sideways pulls!',
     stage_4_inward: 'Pick the inward component of 2T to unlock Equation ②: T dθ!',
     det_4_eli12_sin: 'Like a slingshot, sideways pulls tie while downward pulls team up.',
     det_4_why_half_angle: 'Symmetry splits total slice angle dθ into dθ/2 on each side.',
@@ -12334,8 +13466,8 @@ svg *:focus {
     det_4_uniform_tension: 'Circular symmetry keeps tension T identical at every point around the ring.',
 
     // Stage 5 (8)
-    stage_5: 'Tap glowing dθ and wire area A to unlock ω = 2 rad/s!',
-    det_5_eli12_stress: 'Wipe dθ and area A off both sides to get σ = ρr²ω².',
+    stage_5: 'Tap glowing dθ and cut face A to unlock ω = 2 rad/s!',
+    det_5_eli12_stress: 'Dividing by face A isolates fiber stress σ = T/A = ρr²ω².',
     det_5_units_check: 'Units of √(σ/ρ) give m/s; dividing by radius m leaves rad/s.',
     det_5_rim_speed_limit: 'Rim speed limit v = √(σ/ρ) depends only on material, never radius.',
     det_5_steel_vs_carbon: 'High σ/ρ lets carbon-fiber flywheels spin six times faster than steel.',
@@ -12347,7 +13479,7 @@ svg *:focus {
     stage_6: 'Play all 3 live twists: 2× wire, drag radius r, and σ/ρ = 16!',
     stage_6_complete: 'Mastery achieved: ω = (1/r)√(σ/ρ) = 2 rad/s — explore the 50-star map!',
     det_6_eli12_twists: 'Area A cancels, ω falls as 1/r, and strength grows via square root.',
-    det_6_thick_wire_proof: 'Doubling area A doubles both breaking tension and centripetal load equally.',
+    det_6_thick_wire_proof: 'Inside the 3D cut, 2× face fibers balance 2× interior mass equally.',
     det_6_radius_scaling: 'Doubling radius halves breaking ω while keeping rim speed locked at 2 m/s.',
     det_6_material_upgrade: 'Quadrupling specific strength σ/ρ to 16 doubles breaking speed to 4 rad/s.',
     det_6_solid_disc_bonus: 'Inner metal anchors a solid disc, letting it spin faster than a ring.',
@@ -12455,12 +13587,20 @@ svg *:focus {
     },
 
     // Key visual detour mini-movies (triggered inside Stuck? Ask drawer)
+    det_1_what_is_stress: {
+      mode: 'cross_section_3d',
+      params: { sigmaOverRho: 4, r: 1, areaScale: 1 },
+      playFrom: 0,
+      playTo: 1.0,
+      durationMs: 1650,
+      easing: 'easeInOutCubic',
+    },
     det_1_why_area_cancels: {
-      mode: 'spin_3d',
+      mode: 'cross_section_3d',
       params: { sigmaOverRho: 4, r: 1, areaScale: 2 },
-      playFrom: 0.2,
-      playTo: 0.92,
-      durationMs: 1500,
+      playFrom: 0,
+      playTo: 1.0,
+      durationMs: 1700,
       easing: 'easeInOutCubic',
     },
     det_1_centripetal_pull: {
@@ -12479,12 +13619,28 @@ svg *:focus {
       durationMs: 1500,
       easing: 'easeInOutCubic',
     },
+    det_3_volume_wire: {
+      mode: 'cross_section_3d',
+      params: { sigmaOverRho: 4, r: 1, areaScale: 1.5 },
+      playFrom: 0,
+      playTo: 0.95,
+      durationMs: 1600,
+      easing: 'easeInOutCubic',
+    },
     det_4_small_angle: {
       mode: 'slice_tensions',
       params: { sigmaOverRho: 4, r: 1, areaScale: 1 },
       playFrom: 0.4,
       playTo: 1.0,
       durationMs: 1400,
+      easing: 'easeInOutCubic',
+    },
+    det_5_eli12_stress: {
+      mode: 'cross_section_3d',
+      params: { sigmaOverRho: 4, r: 1, areaScale: 1 },
+      playFrom: 0,
+      playTo: 1.0,
+      durationMs: 1600,
       easing: 'easeInOutCubic',
     },
     det_5_rim_speed_limit: {
@@ -12504,11 +13660,11 @@ svg *:focus {
       easing: 'easeInOutCubic',
     },
     det_6_thick_wire_proof: {
-      mode: 'twist_sandbox',
+      mode: 'cross_section_3d',
       params: { sigmaOverRho: 4, r: 1, areaScale: 2 },
       playFrom: 0,
-      playTo: 0.9,
-      durationMs: 1300,
+      playTo: 1.0,
+      durationMs: 1650,
       easing: 'easeInOutCubic',
     },
     det_6_radius_scaling: {
@@ -12545,25 +13701,27 @@ svg *:focus {
           label: 'Yes, stronger!',
           isCorrect: false,
           feedback:
-            'Careful! Making it 2× thicker doubles its strength, BUT it also doubles its mass — exact tie!',
-          sparkText: '2× Strength = 2× Mass!',
+            'Look inside the 3D wire cut! Doubling face Area A packs 2× pulling fibers (2T), BUT also doubles heavy metal mass — exact tie!',
+          sparkText: '2× Fibers = 2× Mass!',
         },
         {
           id: 'no',
           label: 'No, same breaking ω',
           isCorrect: true,
           feedback:
-            'Right! Making it 2× thicker doubles BOTH its strength AND its mass, so area A cancels!',
+            'Spot on! Look inside the 3D wire cut: doubling face Area A adds 2× internal fibers (2T) AND 2× heavy atoms to spin — exact tie, so A cancels!',
           sparkText: 'Area A cancels!',
         },
       ],
       onSolvedAction: {
+        mode: 'cross_section_3d',
         params: { sigmaOverRho: 4, r: 1, areaScale: 2 },
-        playFrom: 0.55,
-        playTo: 0.95,
-        durationMs: 1200,
+        playFrom: 0,
+        playTo: 1.0,
+        durationMs: 1700,
       },
       onSolvedCta: { label: 'Tilt top-down & spot clues ▶', target: 'stage_1_clues' },
+      peekCta: { label: 'Zoom 3D Wire Cut 🔍', target: 'det_1_what_is_stress' },
       helpNode: 'det_1_why_area_cancels',
     },
 
@@ -12587,7 +13745,7 @@ svg *:focus {
           tapLabel: 'Tap wire rim',
           unlockedLabel: 'σ = T/A, σ/ρ = 4',
           unlockedHtml: `${m('σ = ')}${frac(m('T'), m('A'))}${m(',  ')}${frac(m('σ'), m('ρ'))}${m(' = 4')}`,
-          plainNote: 'Wire snaps when stress T/A hits σ!',
+          plainNote: 'Internal fibers pull across cut face Area A — stress σ = T/A snaps at the limit!',
           flash: 'rim',
         },
       ],
@@ -12595,11 +13753,12 @@ svg *:focus {
         id: 'init_clues',
         label: 'Ring Setup Clues',
         html: `${m('r = 1 m,  σ = ')}${frac(m('T'), m('A'))}${m(',  ')}${frac(m('σ'), m('ρ'))}${m(' = 4')}`,
-        plainEnglish: 'Radius is 1 m, stress is T/A, and material ratio σ/ρ = 4.',
+        plainEnglish: 'Radius is 1 m, internal fiber stress across face A is σ = T/A, and σ/ρ = 4.',
       },
       completeAnchor: 'ring_center',
       completeAlign: 'below',
       onSolvedCta: { label: 'Test your formula →', target: 'stage_2' },
+      secondaryCta: { label: 'Peek Inside 3D Wire Cut 🔍', target: 'det_1_what_is_stress' },
     },
 
     stage_2: {
@@ -12674,7 +13833,7 @@ svg *:focus {
       anchor: 'arc_slice_right',
       align: 'right',
       tone: 'a',
-      prompt: 'What is the arc length of our tiny glowing slice dθ?',
+      prompt: 'Look at the 3D curved wire tube (cut face Area A). What is its tiny arc length?',
       equationPrefixHtml: `${hlA(m('dm'))} ${m('= ρ · A ·')}`,
       equationPrefixText: 'dm = ρ · A ·',
       blankPlaceholder: '?',
@@ -12685,14 +13844,14 @@ svg *:focus {
           label: 'r',
           html: m('r'),
           vectorHighlight: 'r',
-          wrongHint: 'r is the full radius to the center — our tiny arc shrinks with angle dθ!',
+          wrongHint: 'r is the full radius to the center — our tiny 3D tube shrinks with angle dθ!',
         },
         {
           id: 'r_dtheta',
           label: 'r dθ',
           html: m('r dθ'),
           vectorHighlight: 'ds',
-          correctFeedback: 'Locked in! Tiny arc length is ds = r dθ, so mass dm = ρ A r dθ!',
+          correctFeedback: 'Locked in! Sweeping circular face A along arc r dθ packs volume A r dθ, so mass dm = ρ A r dθ!',
         },
         {
           id: 'circum',
@@ -12706,31 +13865,32 @@ svg *:focus {
         id: 'eq_1_mass',
         label: 'Tiny Slice Mass',
         html: `${hlA(m('dm'))} ${m('= ρ A r')} ${hlM(m('dθ'))}`,
-        plainEnglish: 'Mass of a tiny wire slice equals density × area × arc length r dθ.',
+        plainEnglish: 'Sweeping circular cut face A along arc length r dθ gives volume A r dθ, times density ρ.',
       },
       followUp: {
         type: 'yes-no-pin',
         anchor: 'centripetal_arrow',
         align: 'below',
         tone: 'a',
-        question: 'Does thicker wire A increase the centripetal force dm·ω²r needed?',
+        question: 'Does a wider cut face A increase the inward centripetal pull dm·ω²r needed?',
         options: [
           {
             id: 'yes',
             label: 'Yes',
             isCorrect: true,
-            feedback: 'Yes! Thicker wire has more mass dm = ρ A r dθ, so it needs more inward force!',
+            feedback: 'Yes! A wider circular face A packs more metal atoms (dm = ρ A r dθ), needing more inward pull!',
             sparkText: 'F = ρ A r² ω² dθ',
           },
           {
             id: 'no',
             label: 'No',
             isCorrect: false,
-            feedback: 'Thicker wire means heavier slice mass dm = ρ A r dθ — heavier mass needs MORE centripetal force!',
+            feedback: 'Wider face A packs heavier slice mass dm = ρ A r dθ — heavier mass needs MORE centripetal pull!',
           },
         ],
         onSolvedCta: { label: 'Unlock Equation ① ▶', target: 'stage_3_eq1' },
       },
+      peekCta: { label: 'See 3D Cut Face A 🔍', target: 'det_3_volume_wire' },
       helpNode: 'det_3_eli12_slice',
     },
 
@@ -12741,7 +13901,7 @@ svg *:focus {
       tone: 'ok',
       badge: 'Eq ① Unlocked!',
       equationHtml: EQ1_HTML,
-      note: 'Saved to My Notes! Now find how the two cut-end tensions supply this inward pull.',
+      note: 'Saved to My Notes! Now zoom into both 3D cut faces to see how internal tension fibers supply this inward pull.',
       equationUnlock: {
         id: 'eq_1',
         label: 'Equation ① (Centripetal Force)',
@@ -12754,23 +13914,23 @@ svg *:focus {
 
     stage_4: {
       type: 'yes-no-pin',
-      anchor: 'tension_horiz',
-      align: 'above',
+      anchor: 'inward_net',
+      align: 'below',
       tone: 'b',
-      question: 'Do the left and right horizontal pulls T cos(dθ/2) cancel out?',
+      question: 'Fibers emerging from BOTH 3D cut faces pull tangentially. Do their left & right sideways pulls cancel?',
       options: [
         {
           id: 'yes',
           label: 'Yes, they cancel!',
           isCorrect: true,
-          feedback: 'Exact tie! Symmetric equal pulls T cos(dθ/2) cancel left vs right to zero!',
+          feedback: 'Exact tie! Equal internal fiber pulls T cos(dθ/2) across both cut faces cancel left vs right to zero!',
           sparkText: 'Horiz = 0!',
         },
         {
           id: 'no',
           label: 'No, they add',
           isCorrect: false,
-          feedback: 'Look at the two opposing arrows: one pulls left, one pulls right with equal size — they cancel!',
+          feedback: 'Look at the two 3D cut faces: left fibers pull left and right fibers pull right with equal size — they cancel!',
         },
       ],
       onSolvedAction: { playFrom: 0.55, playTo: 0.78, durationMs: 850 },
@@ -12783,7 +13943,7 @@ svg *:focus {
       anchor: 'inward_net',
       align: 'below',
       tone: 'b',
-      prompt: 'Which component of both tensions T pulls straight toward the center?',
+      prompt: 'Which component of both cut-face tensions T teams up straight toward the center?',
       equationPrefixHtml: `${hlB(F_IN)} ${m('= 2T ·')}`,
       equationPrefixText: 'F(in) = 2T ·',
       blankPlaceholder: '?',
@@ -12794,14 +13954,14 @@ svg *:focus {
           label: 'cos(dθ/2)',
           html: m('cos(dθ/2)'),
           vectorHighlight: 'cos',
-          wrongHint: 'cos(dθ/2) is the horizontal piece that just cancelled left vs right!',
+          wrongHint: 'cos(dθ/2) is the sideways piece that just cancelled left vs right!',
         },
         {
           id: 'sin_half',
           label: 'sin(dθ/2)',
           html: m('sin(dθ/2)'),
           vectorHighlight: 'sin',
-          correctFeedback: 'BOOM! Small-angle sin(dθ/2) ≈ dθ/2 cancels the 2 → Eq ②: F(in) = T dθ!',
+          correctFeedback: 'BOOM! Both cut faces tilt inward by dθ/2, and sin(dθ/2) ≈ dθ/2 cancels the 2 → Eq ②: F(in) = T dθ!',
         },
         {
           id: 'tan_half',
@@ -12815,7 +13975,7 @@ svg *:focus {
         id: 'eq_2',
         label: 'Equation ② (Inward Tension)',
         html: EQ2_HTML,
-        plainEnglish: 'Both cut ends pull inward with 2T sin(dθ/2), which simplifies to T dθ.',
+        plainEnglish: 'Internal fibers across both 3D cut faces pull inward with 2T sin(dθ/2) ≈ T dθ.',
       },
       onSolvedCta: { label: 'Cancel & Solve on Stage ▶', target: 'stage_5' },
       helpNode: 'det_4_small_angle',
@@ -12827,7 +13987,7 @@ svg *:focus {
       align: 'center',
       badge: 'Step 5 · Tap-to-Cancel',
       title: 'Match Eq ① & Eq ②',
-      solvedTitle: 'dθ & Wire Area A Cancelled!',
+      solvedTitle: 'dθ & Cut Face Area A Cancelled!',
       eq1PrefixHtml: `${hlB(m('T'))} `,
       mysteryHtml: hlM(m('dθ')),
       eq1SuffixHtml: ` ${m('= ρ A r² ω²')} ${hlM(m('dθ'))}`,
@@ -12835,19 +13995,19 @@ svg *:focus {
       steps: [
         {
           id: 'cancel_dtheta',
-          tapPrompt: 'Tap the glowing dθ on both sides to cancel it!',
+          tapPrompt: 'Tap the glowing dθ on both sides — slice size cancels out!',
           ctaLabel: '1 · Cancel dθ',
           cancelToken: 'dθ',
           resultHtml: `${hlB(m('T'))} ${m('= ρ')} ${hlM(m('A'))} ${m('r² ω²')}`,
-          note: 'Poof — slice angle dθ vanished! Now divide both sides by wire area A.',
+          note: 'Poof — slice angle dθ vanished! Now divide total pull T by circular face Area A to get fiber stress σ.',
         },
         {
           id: 'divide_area',
-          tapPrompt: 'Tap wire area A to divide both sides (σ = T/A)!',
+          tapPrompt: 'Tap cut face Area A on both sides (σ = T/A = pull per fiber)!',
           ctaLabel: '2 · Divide by A',
           cancelToken: 'A',
           resultHtml: `${hlM(m('σ'))} ${m('=')} ${frac(hlB(m('T')), hlM(m('A')))} ${m('= ρ r² ω²')}`,
-          note: 'Area A vanishes completely — thicker wire gives zero extra breaking speed!',
+          note: 'Cut face Area A vanishes 1:1 — every single fiber feels stress σ = ρ r² ω² regardless of wire thickness!',
         },
         {
           id: 'solve_omega',
@@ -13148,6 +14308,18 @@ svg *:focus {
       statusChip: document.getElementById('stage-status-chip'),
       statusText: document.getElementById('stage-status-text'),
 
+      // Layer 0: Traditional Classic Exam Entry View & Mode Toggle
+      classicView: document.getElementById('classic-view'),
+      btnModeClassicTab: document.getElementById('btn-mode-classic-tab'),
+      btnModeInteractive: document.getElementById('btn-mode-interactive'),
+      btnModeClassic: document.getElementById('btn-mode-classic'),
+      btnClassicTheme: document.getElementById('btn-classic-theme'),
+      classicThemeIconSvg: document.getElementById('classic-theme-icon-svg'),
+      classicMcqGrid: document.getElementById('classic-mcq-grid'),
+      classicFeedbackBar: document.getElementById('classic-feedback-bar'),
+      classicFeedbackText: document.getElementById('classic-feedback-text'),
+      btnClassicLaunch: document.getElementById('btn-classic-launch'),
+
       // Layer 2: Whisper Top Bar
       btnStepPicker: document.getElementById('btn-step-picker'),
       miniProgressFill: document.getElementById('mini-progress-fill'),
@@ -13249,8 +14421,34 @@ svg *:focus {
       tension_arrows: 'tension_arrows'
     };
 
+    const CLASSIC_MCQ = {
+      a: {
+        correct: false,
+        feedback:
+          'Not quite 1 rad/s — that would happen if the radius were 2 m! Want to see how stress builds up inside the 3D wire?'
+      },
+      b: {
+        correct: true,
+        feedback:
+          'Spot on! ω = (1/r)√(σ/ρ) = 2 rad/s. Curious why wire thickness A cancels out? Flip into 3D Mode to look inside the wire cross-section!'
+      },
+      c: {
+        correct: false,
+        feedback:
+          'Close! 4 is σ/ρ itself — remember stress climbs with ω², so we take a square root! Switch to Interactive 3D Mode to build it visually.'
+      },
+      d: {
+        correct: false,
+        feedback:
+          'Classic exam trap! √2 ≈ 1.41 rad/s happens when you count only ONE cut end of a half-ring instead of TWO. Watch it race live in 3D Mode!'
+      }
+    };
+
     const state = {
       theme: 'dark',
+      viewMode: 'classic', // 'classic' | 'interactive'
+      hasEnteredInteractive: false,
+      classicSelected: null,
       activeSceneNodeId: 'stage_1',
       currentNodeId: 'stage_1',
       activeOverlay: null, // null | 'step' | 'question' | 'notes' | 'lab' | 'clue' | 'ask' | 'map'
@@ -13286,8 +14484,213 @@ svg *:focus {
     };
 
     // -----------------------------------------------------------------------
-    // 3. Utility Helpers
+    // 3. Utility Helpers & Live Word-by-Word Streaming Narration Engine
     // -----------------------------------------------------------------------
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const activeStreams = new WeakMap();
+
+    function cancelStream(targetEl) {
+      if (!targetEl) return;
+      const handle = activeStreams.get(targetEl);
+      if (handle) {
+        clearTimeout(handle.timer);
+        if (handle.skipHandler) {
+          targetEl.removeEventListener('click', handle.skipHandler);
+        }
+        targetEl.classList.remove('is-streaming');
+        activeStreams.delete(targetEl);
+      }
+    }
+
+    function wordCadenceDelay(word, baseMs) {
+      if (!word) return baseMs;
+      const trimmed = word.trim();
+      if (/[.!?…]$/.test(trimmed)) return baseMs + 82;
+      if (/[,;:—–-]$/.test(trimmed)) return baseMs + 42;
+      return baseMs;
+    }
+
+    /**
+     * Streams plain text word-by-word with a live mentor voice cadence & subtle glowing caret.
+     * Clicking/tapping the streaming text snaps immediately to the full line.
+     */
+    function streamText(targetEl, text, opts) {
+      if (!targetEl) return;
+      cancelStream(targetEl);
+      const cfg = opts || {};
+      const fullText = String(text == null ? '' : text);
+      const baseMs = typeof cfg.wordDelayMs === 'number' ? cfg.wordDelayMs : 36;
+      const onDone = typeof cfg.onDone === 'function' ? cfg.onDone : null;
+
+      if (!fullText || cfg.immediate || prefersReducedMotion) {
+        targetEl.textContent = fullText;
+        if (onDone) onDone();
+        return;
+      }
+
+      const tokens = fullText.match(/\S+\s*/g) || [fullText];
+      targetEl.textContent = '';
+      targetEl.classList.add('is-streaming');
+
+      const caret = document.createElement('span');
+      caret.className = 'stream-caret';
+      caret.setAttribute('aria-hidden', 'true');
+      targetEl.appendChild(caret);
+
+      let idx = 0;
+      const handle = { timer: null, skipHandler: null };
+
+      function finishNow() {
+        clearTimeout(handle.timer);
+        if (handle.skipHandler) {
+          targetEl.removeEventListener('click', handle.skipHandler);
+        }
+        targetEl.classList.remove('is-streaming');
+        targetEl.textContent = fullText;
+        activeStreams.delete(targetEl);
+        if (onDone) onDone();
+      }
+
+      handle.skipHandler = () => finishNow();
+      targetEl.addEventListener('click', handle.skipHandler);
+      activeStreams.set(targetEl, handle);
+
+      function step() {
+        if (!targetEl.isConnected) {
+          cancelStream(targetEl);
+          return;
+        }
+        if (idx >= tokens.length) {
+          finishNow();
+          return;
+        }
+        const word = tokens[idx++];
+        const span = document.createElement('span');
+        span.className = 'stream-word';
+        span.textContent = word;
+        targetEl.insertBefore(span, caret);
+        if (cfg.onWord) cfg.onWord(idx, tokens.length);
+        const delay = wordCadenceDelay(word, baseMs);
+        handle.timer = setTimeout(step, delay);
+      }
+
+      step();
+    }
+
+    /**
+     * Streams rich HTML (preserving <span class="math">, fractions, pills, inline tokens)
+     * by revealing text words and inline math/pill units progressively.
+     */
+    function streamHtml(targetEl, html, opts) {
+      if (!targetEl) return;
+      cancelStream(targetEl);
+      const cfg = opts || {};
+      const baseMs = typeof cfg.wordDelayMs === 'number' ? cfg.wordDelayMs : 28;
+      const onDone = typeof cfg.onDone === 'function' ? cfg.onDone : null;
+
+      targetEl.innerHTML = html || '';
+      if (!html || cfg.immediate || prefersReducedMotion) {
+        if (onDone) onDone();
+        return;
+      }
+
+      // Collect reveal units (text words inside paragraphs, plus whole math/eq/pill blocks)
+      const revealUnits = [];
+      const ATOMIC_SELECTOR = '.math, .m-frac, .m-sqrt, .key-pill, .inline-token, .eq-block, .mini-compare';
+
+      function walk(node) {
+        if (node.nodeType === 3) {
+          const val = node.nodeValue;
+          if (!val || !val.trim()) return;
+          const parts = val.match(/\S+\s*|\s+/g) || [val];
+          const frag = document.createDocumentFragment();
+          parts.forEach((part) => {
+            if (!part.trim()) {
+              frag.appendChild(document.createTextNode(part));
+            } else {
+              const s = document.createElement('span');
+              s.className = 'stream-word';
+              s.style.display = 'none';
+              s.textContent = part;
+              frag.appendChild(s);
+              revealUnits.push({ el: s, text: part });
+            }
+          });
+          if (node.parentNode) node.parentNode.replaceChild(frag, node);
+          return;
+        }
+        if (node.nodeType === 1) {
+          if (node.matches && node.matches(ATOMIC_SELECTOR)) {
+            node.dataset.prevDisplay = node.style.display || '';
+            node.style.display = 'none';
+            revealUnits.push({ el: node, text: node.textContent || '', isBlock: true });
+            return;
+          }
+          const children = Array.from(node.childNodes);
+          children.forEach((ch) => walk(ch));
+        }
+      }
+
+      walk(targetEl);
+
+      if (revealUnits.length === 0) {
+        if (onDone) onDone();
+        return;
+      }
+
+      targetEl.classList.add('is-streaming');
+      const caret = document.createElement('span');
+      caret.className = 'stream-caret';
+      caret.setAttribute('aria-hidden', 'true');
+
+      let idx = 0;
+      const handle = { timer: null, skipHandler: null };
+
+      function finishNow() {
+        clearTimeout(handle.timer);
+        if (handle.skipHandler) {
+          targetEl.removeEventListener('click', handle.skipHandler);
+        }
+        if (caret.parentNode) caret.parentNode.removeChild(caret);
+        for (let i = idx; i < revealUnits.length; i++) {
+          const u = revealUnits[i];
+          u.el.style.display = u.el.dataset.prevDisplay || '';
+        }
+        targetEl.classList.remove('is-streaming');
+        activeStreams.delete(targetEl);
+        if (onDone) onDone();
+      }
+
+      handle.skipHandler = (e) => {
+        if (e.target && e.target.closest && e.target.closest('button')) return;
+        finishNow();
+      };
+      targetEl.addEventListener('click', handle.skipHandler);
+      activeStreams.set(targetEl, handle);
+
+      function step() {
+        if (!targetEl.isConnected) {
+          cancelStream(targetEl);
+          return;
+        }
+        if (idx >= revealUnits.length) {
+          finishNow();
+          return;
+        }
+        const unit = revealUnits[idx++];
+        unit.el.style.display = unit.el.dataset.prevDisplay || '';
+        if (!unit.isBlock && unit.el.parentNode) {
+          unit.el.parentNode.insertBefore(caret, unit.el.nextSibling);
+        }
+        const delay = unit.isBlock ? baseMs + 55 : wordCadenceDelay(unit.text, baseMs);
+        handle.timer = setTimeout(step, delay);
+      }
+
+      step();
+    }
+
     function escHtml(str) {
       return String(str == null ? '' : str)
         .replace(/&/g, '&amp;')
@@ -13355,16 +14758,11 @@ svg *:focus {
       if (!el.cinemaCaption) return;
       const nextText = text || '';
       clearTimeout(state.captionTimer);
-      if (immediate || el.cinemaCaption.textContent === nextText) {
-        el.cinemaCaption.classList.remove('is-updating');
-        el.cinemaCaption.textContent = nextText;
-        return;
-      }
-      el.cinemaCaption.classList.add('is-updating');
-      state.captionTimer = setTimeout(() => {
-        el.cinemaCaption.textContent = nextText;
-        el.cinemaCaption.classList.remove('is-updating');
-      }, 150);
+      el.cinemaCaption.classList.remove('is-updating');
+      streamText(el.cinemaCaption, nextText, {
+        wordDelayMs: 38,
+        immediate: Boolean(immediate)
+      });
     }
 
     function unlockNote(eqObj) {
@@ -13718,6 +15116,29 @@ svg *:focus {
             p.classList.add('is-visible');
             p.classList.toggle('is-dimmed', shouldDim);
             p.style.pointerEvents = shouldDim ? 'none' : '';
+            const streamTargets = p.querySelectorAll('[data-stream-prompt]');
+            streamTargets.forEach((t) => {
+              const txt = t.dataset.streamPrompt;
+              if (txt && !t.dataset.streamedOnce) {
+                t.dataset.streamedOnce = '1';
+                streamText(t, txt, {
+                  wordDelayMs: 34,
+                  onDone() {
+                    p.querySelectorAll('.stream-controls-wait').forEach((c) =>
+                      c.classList.add('is-ready')
+                    );
+                    schedulePinLayout();
+                  }
+                });
+              }
+            });
+            // Reveal controls briskly even while narration finishes so fast clickers are never blocked
+            setTimeout(() => {
+              if (!p.isConnected) return;
+              p.querySelectorAll('.stream-controls-wait').forEach((c) =>
+                c.classList.add('is-ready')
+              );
+            }, 180);
           }
         }
         positionAllPins();
@@ -13803,16 +15224,56 @@ svg *:focus {
       const prompt = document.createElement('p');
       prompt.className = 'pin-prompt';
       prompt.textContent = spec.question;
+      prompt.dataset.streamPrompt = spec.question;
       card.appendChild(prompt);
 
       const row = document.createElement('div');
-      row.className = 'yn-row';
+      row.className = 'yn-row stream-controls-wait';
 
       const feedbackEl = document.createElement('p');
       feedbackEl.className = 'pin-feedback is-hidden';
 
       const actionsEl = document.createElement('div');
       actionsEl.className = 'pin-actions is-hidden';
+
+      function triggerActionAnimation(act, statusLabel) {
+        if (!act) return;
+        if (act.params) {
+          const merged = Object.assign({}, ringCanvas.getTelemetry().params, act.params);
+          syncLabControls(merged);
+          ringCanvas.animateParamsTo(act.params, 460);
+        }
+        if (act.mode) {
+          ringCanvas.setMode(act.mode);
+          if (act.mode === 'cross_section_3d') {
+            state.activePins.forEach((rec) => {
+              if (rec.el === pinEl) {
+                rec.align = 'below';
+                rec.el.dataset.align = 'below';
+              }
+            });
+          }
+        }
+        if (typeof act.playFrom === 'number' && typeof act.playTo === 'number') {
+          playManagedSegment({
+            from: act.playFrom,
+            to: act.playTo,
+            durationMs: act.durationMs || 1400,
+            easing: 'easeInOutCubic',
+            statusText: statusLabel || undefined
+          });
+        }
+      }
+
+      if (spec.peekCta) {
+        actionsEl.classList.remove('is-hidden');
+        const peekBtn = document.createElement('button');
+        peekBtn.type = 'button';
+        peekBtn.className = 'pin-peek-btn';
+        peekBtn.textContent = spec.peekCta.label;
+        peekBtn.addEventListener('click', () => openAskOnNode(spec.peekCta.target));
+        actionsEl.appendChild(peekBtn);
+      }
 
       const optionButtons = [];
       (spec.options || []).forEach((opt, idx) => {
@@ -13834,24 +15295,25 @@ svg *:focus {
             pinEl.classList.add('is-solved');
             el.btnAskTrigger.classList.remove('is-invited');
 
-            feedbackEl.textContent = opt.feedback;
             feedbackEl.className = 'pin-feedback is-ok';
+            streamText(feedbackEl, opt.feedback, {
+              wordDelayMs: 32,
+              onDone: () => schedulePinLayout()
+            });
             ringCanvas.triggerCelebration('solve');
 
             if (spec.onSolvedAction) {
-              const act = spec.onSolvedAction;
-              if (act.params) {
-                const merged = Object.assign({}, ringCanvas.getTelemetry().params, act.params);
-                syncLabControls(merged);
-                ringCanvas.animateParamsTo(act.params, 460);
-              }
-              if (typeof act.playFrom === 'number' && typeof act.playTo === 'number') {
-                playManagedSegment({
-                  from: act.playFrom,
-                  to: act.playTo,
-                  durationMs: act.durationMs || 1200,
-                  easing: 'easeInOutCubic'
-                });
+              triggerActionAnimation(
+                spec.onSolvedAction,
+                spec.onSolvedAction.mode === 'cross_section_3d'
+                  ? 'Zooming inside 3D wire cross-section…'
+                  : undefined
+              );
+              if (spec.onSolvedAction.mode === 'cross_section_3d') {
+                updateCaption(
+                  '3D cross-section cut: 2× face area adds 2× fibers AND 2× heavy atoms!',
+                  false
+                );
               }
             }
 
@@ -13867,6 +15329,14 @@ svg *:focus {
               });
               actionsEl.appendChild(nextBtn);
             }
+            if (spec.peekCta) {
+              const peekBtn = document.createElement('button');
+              peekBtn.type = 'button';
+              peekBtn.className = 'pin-peek-btn';
+              peekBtn.textContent = spec.peekCta.label;
+              peekBtn.addEventListener('click', () => openAskOnNode(spec.peekCta.target));
+              actionsEl.appendChild(peekBtn);
+            }
             schedulePinLayout();
           } else {
             btn.classList.add('is-wrong');
@@ -13875,19 +15345,23 @@ svg *:focus {
             pinEl.classList.add('is-wrong');
             setTimeout(() => pinEl.classList.remove('is-wrong'), 460);
 
-            feedbackEl.textContent = opt.feedback;
             feedbackEl.className = 'pin-feedback is-trap';
+            streamText(feedbackEl, opt.feedback, {
+              wordDelayMs: 32,
+              onDone: () => schedulePinLayout()
+            });
             el.btnAskTrigger.classList.add('is-invited');
 
-            // On Stage 1, even a wrong "Yes, stronger!" tap visually demonstrates 2× wire thickening!
-            if (node.id === 'stage_1' && spec.onSolvedAction && spec.onSolvedAction.params) {
-              const merged = Object.assign(
-                {},
-                ringCanvas.getTelemetry().params,
-                spec.onSolvedAction.params
+            // On Stage 1, even a wrong "Yes, stronger!" tap zooms into the 3D cutaway to prove 2× fibers = 2× mass!
+            if (node.id === 'stage_1' && spec.onSolvedAction) {
+              triggerActionAnimation(
+                spec.onSolvedAction,
+                'Zooming inside 3D wire cross-section…'
               );
-              syncLabControls(merged);
-              ringCanvas.animateParamsTo(spec.onSolvedAction.params, 420);
+              updateCaption(
+                'Look inside the 3D cut: 2× thicker wire packs 2× fibers AND 2× mass!',
+                false
+              );
             }
 
             if (spec.helpNode && !actionsEl.querySelector('.pin-why-btn')) {
@@ -13972,6 +15446,7 @@ svg *:focus {
           if (b.flash) ringCanvas.flashElement(b.flash, 'ok');
           ringCanvas.triggerCelebration('capture');
           showToast(b.plainNote || b.unlockedLabel, 'info');
+          updateCaption(b.plainNote || b.unlockedLabel, false);
           maybeRevealCompleteCta();
           schedulePinLayout();
         });
@@ -13986,6 +15461,8 @@ svg *:focus {
 
       if (spec.onSolvedCta) {
         ctaPinEl = document.createElement('div');
+        const row = document.createElement('div');
+        row.className = 'pin-actions';
         const ctaBtn = document.createElement('button');
         ctaBtn.type = 'button';
         ctaBtn.className = 'pin-next-btn';
@@ -13993,7 +15470,16 @@ svg *:focus {
         ctaBtn.addEventListener('click', () => {
           navigateToNode(spec.onSolvedCta.target, node.id);
         });
-        ctaPinEl.appendChild(ctaBtn);
+        row.appendChild(ctaBtn);
+        if (spec.secondaryCta) {
+          const secBtn = document.createElement('button');
+          secBtn.type = 'button';
+          secBtn.className = 'pin-peek-btn';
+          secBtn.textContent = spec.secondaryCta.label;
+          secBtn.addEventListener('click', () => openAskOnNode(spec.secondaryCta.target));
+          row.appendChild(secBtn);
+        }
+        ctaPinEl.appendChild(row);
         if (!beacons.every((b) => state.beaconsCaptured.has(b.id))) {
           ctaPinEl.classList.add('is-hidden');
         }
@@ -14071,6 +15557,7 @@ svg *:focus {
       const detail = document.createElement('p');
       detail.className = 'duel-detail';
       detail.textContent = spec.verdictSub;
+      detail.dataset.streamPrompt = spec.verdictSub;
       card.appendChild(detail);
 
       // Live analytical snap comparison pills
@@ -14127,6 +15614,7 @@ svg *:focus {
       const prompt = document.createElement('p');
       prompt.className = 'pin-prompt';
       prompt.textContent = spec.prompt;
+      prompt.dataset.streamPrompt = spec.prompt;
       card.appendChild(prompt);
 
       const eqLine = document.createElement('div');
@@ -14140,13 +15628,23 @@ svg *:focus {
 
       const slotEl = eqLine.querySelector('.blank-slot');
       const tilesWrap = document.createElement('div');
-      tilesWrap.className = 'orbit-tiles';
+      tilesWrap.className = 'orbit-tiles stream-controls-wait';
 
       const feedbackEl = document.createElement('p');
       feedbackEl.className = 'pin-feedback is-hidden';
 
       const actionsEl = document.createElement('div');
       actionsEl.className = 'pin-actions is-hidden';
+
+      if (spec.peekCta) {
+        actionsEl.classList.remove('is-hidden');
+        const peekBtn = document.createElement('button');
+        peekBtn.type = 'button';
+        peekBtn.className = 'pin-peek-btn';
+        peekBtn.textContent = spec.peekCta.label;
+        peekBtn.addEventListener('click', () => openAskOnNode(spec.peekCta.target));
+        actionsEl.appendChild(peekBtn);
+      }
 
       let solved = false;
       const tileBtns = [];
@@ -14224,10 +15722,13 @@ svg *:focus {
               unlockNote(spec.equationUnlock);
             }
 
-            feedbackEl.textContent = tile.correctFeedback || 'Locked in!';
             feedbackEl.className = 'pin-feedback is-ok';
+            streamText(feedbackEl, tile.correctFeedback || 'Locked in!', {
+              wordDelayMs: 30,
+              onDone: () => schedulePinLayout()
+            });
 
-            // Stage 3 smooth 650ms handoff into centripetal_arrow Yes/No followUp!
+            // Stage 3 smooth handoff into centripetal_arrow Yes/No followUp!
             if (spec.followUp) {
               actionsEl.innerHTML = '';
               actionsEl.classList.remove('is-hidden');
@@ -14246,7 +15747,7 @@ svg *:focus {
               goFollowBtn.textContent = 'Check centripetal pull →';
               goFollowBtn.addEventListener('click', launchFollowUp);
               actionsEl.appendChild(goFollowBtn);
-              state.followUpTimer = setTimeout(launchFollowUp, 650);
+              state.followUpTimer = setTimeout(launchFollowUp, 1350);
             } else if (spec.onSolvedCta) {
               actionsEl.innerHTML = '';
               actionsEl.classList.remove('is-hidden');
@@ -14274,8 +15775,11 @@ svg *:focus {
             if (tile.vectorHighlight) {
               ringCanvas.setVectorHighlight(tile.vectorHighlight);
             }
-            feedbackEl.textContent = tile.wrongHint || 'Try another piece of the vector!';
             feedbackEl.className = 'pin-feedback is-trap';
+            streamText(feedbackEl, tile.wrongHint || 'Try another piece of the vector!', {
+              wordDelayMs: 30,
+              onDone: () => schedulePinLayout()
+            });
             el.btnAskTrigger.classList.add('is-invited');
 
             if (spec.helpNode && !actionsEl.querySelector('.pin-why-btn')) {
@@ -14325,6 +15829,7 @@ svg *:focus {
       const note = document.createElement('p');
       note.className = 'pin-feedback is-ok';
       note.textContent = spec.note || '';
+      note.dataset.streamPrompt = spec.note || '';
       card.appendChild(note);
 
       const actions = document.createElement('div');
@@ -14659,6 +16164,7 @@ svg *:focus {
         const prompt = document.createElement('p');
         prompt.className = 'pin-prompt';
         prompt.textContent = tw.question;
+        prompt.dataset.streamPrompt = tw.question;
         card.appendChild(prompt);
 
         if (tw.id === 'twist_radius') {
@@ -14754,8 +16260,11 @@ svg *:focus {
               state.twistAnswers[tw.id] = opt.id;
               buttons.forEach((b) => b.classList.remove('is-correct', 'is-wrong'));
               btn.classList.add(opt.isCorrect ? 'is-correct' : 'is-wrong');
-              feedbackEl.textContent = opt.feedback;
               feedbackEl.className = 'pin-feedback ' + (opt.isCorrect ? 'is-ok' : 'is-trap');
+              streamText(feedbackEl, opt.feedback, {
+                wordDelayMs: 32,
+                onDone: () => schedulePinLayout()
+              });
 
               if (opt.isCorrect) {
                 state.twistsDone.add(tw.id);
@@ -15238,9 +16747,17 @@ svg *:focus {
 
       const explain = document.createElement('div');
       explain.className = 'ask-explain';
-      explain.innerHTML = node.bodyHtml || '';
-      wireInlineTokens(explain);
+      const combinedHtml =
+        (node.microPrompt ? '<p class="ask-lead">' + node.microPrompt + '</p>' : '') +
+        (node.bodyHtml || '');
       body.appendChild(explain);
+      streamHtml(explain, combinedHtml, {
+        wordDelayMs: 28,
+        onDone() {
+          wireInlineTokens(explain);
+        }
+      });
+      wireInlineTokens(explain);
 
       // Expose every outgoing edge of all 213 transitions!
       const choices = node.choices || [];
@@ -15853,22 +17370,29 @@ svg *:focus {
       }
     }
 
+    function syncThemeIcons() {
+      const moonSvg =
+        '<path d="M12.6 10.2A5.2 5.2 0 1 1 5.8 3.4a4.2 4.2 0 0 0 6.8 6.8z"/>';
+      const sunSvg =
+        '<circle cx="8" cy="8" r="3"/>' +
+        '<path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/>';
+      const nextSvg = state.theme === 'light' ? moonSvg : sunSvg;
+      if (el.themeIconSvg) el.themeIconSvg.innerHTML = nextSvg;
+      if (el.classicThemeIconSvg) el.classicThemeIconSvg.innerHTML = nextSvg;
+    }
+
     function toggleTheme() {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       el.app.dataset.theme = state.theme;
       ringCanvas.setTheme(state.theme);
+      syncThemeIcons();
 
       if (state.theme === 'light') {
         el.btnThemeToggle.setAttribute('aria-label', 'Switch to Midnight Ink dark theme');
         el.btnThemeToggle.title = 'Switch to Midnight Ink dark theme';
-        el.themeIconSvg.innerHTML =
-          '<path d="M12.6 10.2A5.2 5.2 0 1 1 5.8 3.4a4.2 4.2 0 0 0 6.8 6.8z"/>';
       } else {
         el.btnThemeToggle.setAttribute('aria-label', 'Switch to Gallery Ivory light theme');
         el.btnThemeToggle.title = 'Switch to Gallery Ivory light theme';
-        el.themeIconSvg.innerHTML =
-          '<circle cx="8" cy="8" r="3"/>' +
-          '<path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.6 3.6l1 1M11.4 11.4l1 1M12.4 3.6l-1 1M4.6 11.4l-1 1"/>';
       }
       showToast(
         state.theme === 'light'
@@ -15876,6 +17400,79 @@ svg *:focus {
           : 'Switched to Midnight Ink (Dark)',
         'info'
       );
+    }
+
+    function setViewMode(mode) {
+      const next = mode === 'interactive' ? 'interactive' : 'classic';
+      state.viewMode = next;
+      el.app.dataset.view = next;
+
+      if (el.classicView) {
+        el.classicView.setAttribute('aria-hidden', next === 'classic' ? 'false' : 'true');
+      }
+      if (el.btnModeClassicTab) {
+        el.btnModeClassicTab.classList.toggle('is-active', next === 'classic');
+        el.btnModeClassicTab.setAttribute('aria-selected', next === 'classic' ? 'true' : 'false');
+      }
+      if (el.btnModeInteractive) {
+        el.btnModeInteractive.classList.toggle('is-active', next === 'interactive');
+        el.btnModeInteractive.setAttribute(
+          'aria-selected',
+          next === 'interactive' ? 'true' : 'false'
+        );
+      }
+
+      if (next === 'interactive') {
+        ringCanvas.setDimmed(false);
+        ringCanvas.setSafeZone(computeSafeZone());
+        if (!state.hasEnteredInteractive) {
+          state.hasEnteredInteractive = true;
+          navigateToNode('stage_1', null, { initial: false });
+        } else {
+          updateStepPillLabel();
+          schedulePinLayout();
+          const curNode = NODES[state.currentNodeId] || NODES.stage_1;
+          if (curNode && curNode.cinemaCaption) {
+            updateCaption(curNode.cinemaCaption, false);
+          }
+        }
+      } else {
+        closeAllOverlays();
+        ringCanvas.stopSegment();
+        ringCanvas.setDimmed(true);
+      }
+    }
+
+    function handleClassicMcqSelect(choiceKey) {
+      const spec = CLASSIC_MCQ[choiceKey];
+      if (!spec || !el.classicMcqGrid) return;
+      state.classicSelected = choiceKey;
+
+      el.classicMcqGrid.querySelectorAll('.classic-mcq-btn').forEach((btn) => {
+        const key = btn.dataset.mcq;
+        btn.classList.remove('is-correct', 'is-wrong');
+        if (key === choiceKey) {
+          btn.classList.add(spec.correct ? 'is-correct' : 'is-wrong');
+        }
+      });
+
+      if (el.classicFeedbackBar) {
+        el.classicFeedbackBar.classList.remove('is-ok', 'is-trap');
+        el.classicFeedbackBar.classList.add(spec.correct ? 'is-ok' : 'is-trap');
+      }
+      if (el.btnClassicLaunch) {
+        el.btnClassicLaunch.classList.toggle('is-pulsing', !spec.correct);
+        el.btnClassicLaunch.innerHTML = spec.correct
+          ? '<span>✦ See Why in 3D Cross-Section Mode</span>'
+          : '<span>✦ Stuck? Switch to Interactive 3D Mode</span>';
+      }
+      if (el.classicFeedbackText) {
+        streamText(el.classicFeedbackText, spec.feedback, { wordDelayMs: 32 });
+      }
+      if (spec.correct) {
+        ringCanvas.triggerCelebration('solve');
+        showToast('Correct! Breaking speed ω = 2 rad/s!', 'ok');
+      }
     }
 
     function resetStudio() {
@@ -15901,6 +17498,27 @@ svg *:focus {
     // -----------------------------------------------------------------------
     // 14. Wire All Event Listeners & Keyboard Ergonomics
     // -----------------------------------------------------------------------
+    if (el.btnModeInteractive) {
+      el.btnModeInteractive.addEventListener('click', () => setViewMode('interactive'));
+    }
+    if (el.btnClassicLaunch) {
+      el.btnClassicLaunch.addEventListener('click', () => setViewMode('interactive'));
+    }
+    if (el.btnModeClassic) {
+      el.btnModeClassic.addEventListener('click', () => setViewMode('classic'));
+    }
+    if (el.btnModeClassicTab) {
+      el.btnModeClassicTab.addEventListener('click', () => setViewMode('classic'));
+    }
+    if (el.btnClassicTheme) {
+      el.btnClassicTheme.addEventListener('click', toggleTheme);
+    }
+    if (el.classicMcqGrid) {
+      el.classicMcqGrid.querySelectorAll('.classic-mcq-btn[data-mcq]').forEach((btn) => {
+        btn.addEventListener('click', () => handleClassicMcqSelect(btn.dataset.mcq));
+      });
+    }
+
     el.btnStepPicker.addEventListener('click', () => openOverlay('step'));
     el.btnQuestionToggle.addEventListener('click', () => openOverlay('question'));
     el.btnCloseQuestion.addEventListener('click', closeAllOverlays);
@@ -15968,6 +17586,7 @@ svg *:focus {
 
     // Global Keyboard Ergonomics: Escape (layered dismiss), Space (play/pause), R (replay)
     document.addEventListener('keydown', (e) => {
+      if (state.viewMode !== 'interactive') return;
       const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
 
@@ -16002,11 +17621,16 @@ svg *:focus {
     });
 
     // -----------------------------------------------------------------------
-    // 15. Launch Scene 1 Immediately!
+    // 15. Boot on Traditional Classic Exam View (with live 3D Ring backdrop!)
     // -----------------------------------------------------------------------
     renderNotesUI(false);
     syncLabControls(CURRICULUM.DEFAULT_PARAMS || PRESETS.classic);
-    navigateToNode('stage_1', null, { initial: true });
+    syncThemeIcons();
+    ringCanvas.setParams(CURRICULUM.DEFAULT_PARAMS || PRESETS.classic);
+    ringCanvas.setMode('spin_3d');
+    ringCanvas.setProgress(0.42);
+    ringCanvas.setDimmed(true);
+    setViewMode('classic');
   }
 
   if (document.readyState === 'loading') {
