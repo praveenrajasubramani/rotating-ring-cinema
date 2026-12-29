@@ -5181,7 +5181,7 @@ svg *:focus {
 }
 
 .pin-feedback::before {
-  content: "🥔 ";
+  content: "🤖 ";
   font-style: normal;
 }
 
@@ -5228,7 +5228,7 @@ svg *:focus {
             id="btn-mode-interactive"
             role="tab"
             aria-selected="false"
-          >🥔 Help from Potato</button>
+          >🤖 Help from Potato</button>
         </div>
 
         <button
@@ -5307,13 +5307,13 @@ svg *:focus {
 
           <div class="classic-feedback-bar" id="classic-feedback-bar">
             <div class="classic-feedback-lead">
-              <span class="potato-avatar potato-avatar--sm" aria-hidden="true">🥔</span>
+              <span class="potato-avatar potato-avatar--sm" aria-hidden="true">🤖</span>
               <p class="classic-feedback-text" id="classic-feedback-text">
                 Pick an option above if you want to solve it directly — or tap Help from Potato if it feels tricky!
               </p>
             </div>
             <button type="button" class="classic-launch-btn" id="btn-classic-launch">
-              <span>🥔 Help from Potato</span>
+              <span>🤖 Help from Potato</span>
             </button>
           </div>
         </article>
@@ -5547,7 +5547,7 @@ svg *:focus {
       </div>
 
       <div class="potato-speech" id="potato-speech">
-        <span class="potato-avatar" id="potato-avatar" aria-hidden="true">🥔</span>
+        <span class="potato-avatar" id="potato-avatar" aria-hidden="true">🤖</span>
         <h1 class="cinema-caption" id="cinema-caption" aria-live="polite">
           Ring spins toward snap — does a 2× thicker wire survive faster?
         </h1>
@@ -5561,7 +5561,7 @@ svg *:focus {
         aria-controls="ask-drawer"
         title="Ask Potato for hints, analogies, or deeper explanations"
       >
-        <span id="ask-trigger-label">Ask Potato 🥔</span>
+        <span id="ask-trigger-label">Ask Potato 🤖</span>
         <span class="ask-badge" id="ask-badge">6</span>
       </button>
     </footer>
@@ -16822,7 +16822,7 @@ svg *:focus {
       if (!node) return;
       const stageInfo = getStageInfo(node.stage);
       el.askDrawerKicker.textContent =
-        '🥔 Potato · Step ' + stageInfo.number + ' · ' + stageInfo.title;
+        '🤖 Potato · Step ' + stageInfo.number + ' · ' + stageInfo.title;
       el.askDrawerTitle.textContent = node.title || stageInfo.title;
 
       const body = el.askDrawerBody;
@@ -17578,8 +17578,8 @@ svg *:focus {
       if (el.btnClassicLaunch) {
         el.btnClassicLaunch.classList.toggle('is-pulsing', !spec.correct);
         el.btnClassicLaunch.innerHTML = spec.correct
-          ? '<span>🥔 See Why with Potato</span>'
-          : '<span>🥔 Stuck? Help from Potato</span>';
+          ? '<span>🤖 See Why with Potato</span>'
+          : '<span>🤖 Stuck? Help from Potato</span>';
       }
       if (el.classicFeedbackText) {
         streamText(el.classicFeedbackText, spec.feedback, { wordDelayMs: 125 });
