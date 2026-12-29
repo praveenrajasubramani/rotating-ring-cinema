@@ -14507,13 +14507,13 @@ svg *:focus {
     function wordCadenceDelay(word, baseMs) {
       if (!word) return baseMs;
       const trimmed = word.trim();
-      if (/[.!?…]$/.test(trimmed)) return baseMs + 320;
-      if (/[,;:—–-]$/.test(trimmed)) return baseMs + 180;
+      if (/[.!?…]$/.test(trimmed)) return baseMs + 700;
+      if (/[,;:—–-]$/.test(trimmed)) return baseMs + 420;
       return baseMs;
     }
 
     /**
-     * Streams plain text word-by-word with a calm, deliberate dictation cadence & glowing caret.
+     * Streams plain text word-by-word with a very slow, calm dictation cadence & glowing caret.
      * Clicking/tapping the streaming text snaps immediately to the full line.
      */
     function streamText(targetEl, text, opts) {
@@ -14521,7 +14521,7 @@ svg *:focus {
       cancelStream(targetEl);
       const cfg = opts || {};
       const fullText = String(text == null ? '' : text);
-      const baseMs = typeof cfg.wordDelayMs === 'number' ? cfg.wordDelayMs : 240;
+      const baseMs = typeof cfg.wordDelayMs === 'number' ? cfg.wordDelayMs : 960;
       const onDone = typeof cfg.onDone === 'function' ? cfg.onDone : null;
 
       if (!fullText || cfg.immediate || prefersReducedMotion) {
@@ -14581,13 +14581,13 @@ svg *:focus {
 
     /**
      * Streams rich HTML (preserving <span class="math">, fractions, pills, inline tokens)
-     * by revealing text words and inline math/pill units progressively at a calm dictation pace.
+     * by revealing text words and inline math/pill units progressively at a very slow dictation pace.
      */
     function streamHtml(targetEl, html, opts) {
       if (!targetEl) return;
       cancelStream(targetEl);
       const cfg = opts || {};
-      const baseMs = typeof cfg.wordDelayMs === 'number' ? cfg.wordDelayMs : 230;
+      const baseMs = typeof cfg.wordDelayMs === 'number' ? cfg.wordDelayMs : 920;
       const onDone = typeof cfg.onDone === 'function' ? cfg.onDone : null;
 
       targetEl.innerHTML = html || '';
@@ -14684,7 +14684,7 @@ svg *:focus {
         if (!unit.isBlock && unit.el.parentNode) {
           unit.el.parentNode.insertBefore(caret, unit.el.nextSibling);
         }
-        const delay = unit.isBlock ? baseMs + 280 : wordCadenceDelay(unit.text, baseMs);
+        const delay = unit.isBlock ? baseMs + 650 : wordCadenceDelay(unit.text, baseMs);
         handle.timer = setTimeout(step, delay);
       }
 
@@ -14760,7 +14760,7 @@ svg *:focus {
       clearTimeout(state.captionTimer);
       el.cinemaCaption.classList.remove('is-updating');
       streamText(el.cinemaCaption, nextText, {
-        wordDelayMs: 250,
+        wordDelayMs: 1000,
         immediate: Boolean(immediate)
       });
     }
@@ -15122,7 +15122,7 @@ svg *:focus {
               if (txt && !t.dataset.streamedOnce) {
                 t.dataset.streamedOnce = '1';
                 streamText(t, txt, {
-                  wordDelayMs: 240,
+                  wordDelayMs: 960,
                   onDone() {
                     p.querySelectorAll('.stream-controls-wait').forEach((c) =>
                       c.classList.add('is-ready')
@@ -15297,7 +15297,7 @@ svg *:focus {
 
             feedbackEl.className = 'pin-feedback is-ok';
             streamText(feedbackEl, opt.feedback, {
-              wordDelayMs: 240,
+              wordDelayMs: 960,
               onDone: () => schedulePinLayout()
             });
             ringCanvas.triggerCelebration('solve');
@@ -15347,7 +15347,7 @@ svg *:focus {
 
             feedbackEl.className = 'pin-feedback is-trap';
             streamText(feedbackEl, opt.feedback, {
-              wordDelayMs: 240,
+              wordDelayMs: 960,
               onDone: () => schedulePinLayout()
             });
             el.btnAskTrigger.classList.add('is-invited');
@@ -15758,7 +15758,7 @@ svg *:focus {
             }
 
             streamText(feedbackEl, tile.correctFeedback || 'Locked in!', {
-              wordDelayMs: 240,
+              wordDelayMs: 960,
               onDone() {
                 schedulePinLayout();
                 if (launchFollowUp) {
@@ -15783,7 +15783,7 @@ svg *:focus {
             }
             feedbackEl.className = 'pin-feedback is-trap';
             streamText(feedbackEl, tile.wrongHint || 'Try another piece of the vector!', {
-              wordDelayMs: 240,
+              wordDelayMs: 960,
               onDone: () => schedulePinLayout()
             });
             el.btnAskTrigger.classList.add('is-invited');
@@ -16268,7 +16268,7 @@ svg *:focus {
               btn.classList.add(opt.isCorrect ? 'is-correct' : 'is-wrong');
               feedbackEl.className = 'pin-feedback ' + (opt.isCorrect ? 'is-ok' : 'is-trap');
               streamText(feedbackEl, opt.feedback, {
-                wordDelayMs: 240,
+                wordDelayMs: 960,
                 onDone: () => schedulePinLayout()
               });
 
@@ -16758,7 +16758,7 @@ svg *:focus {
         (node.bodyHtml || '');
       body.appendChild(explain);
       streamHtml(explain, combinedHtml, {
-        wordDelayMs: 230,
+        wordDelayMs: 920,
         onDone() {
           wireInlineTokens(explain);
         }
@@ -17473,7 +17473,7 @@ svg *:focus {
           : '<span>✦ Stuck? Switch to Interactive 3D Mode</span>';
       }
       if (el.classicFeedbackText) {
-        streamText(el.classicFeedbackText, spec.feedback, { wordDelayMs: 240 });
+        streamText(el.classicFeedbackText, spec.feedback, { wordDelayMs: 960 });
       }
       if (spec.correct) {
         ringCanvas.triggerCelebration('solve');
