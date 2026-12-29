@@ -5087,6 +5087,102 @@ svg *:focus {
   .mode-return-pill .pill-text-long {
     display: none;
   }
+
+  .potato-speech {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding: 6px 12px 6px 8px;
+    gap: 8px;
+  }
+
+  .potato-avatar {
+    width: 24px;
+    height: 24px;
+    font-size: 14px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   14D. Potato Bot Speech Pill & Talking Avatar (Replaces Plain Subtitles)
+   -------------------------------------------------------------------------- */
+@keyframes potatoTalkBob {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-2px) rotate(-6deg);
+  }
+  75% {
+    transform: translateY(-1px) rotate(6deg);
+  }
+}
+
+.potato-speech {
+  grid-column: 2;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(680px, 100%);
+  padding: 7px 16px 7px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur-soft);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-pill), var(--glass-specular);
+  pointer-events: auto;
+  transition: border-color 200ms var(--ease-smooth), box-shadow 200ms var(--ease-smooth);
+}
+
+.potato-speech.is-speaking {
+  border-color: var(--tone-b-border);
+  box-shadow: var(--shadow-pill), 0 0 22px rgba(251, 191, 36, 0.16);
+}
+
+.potato-speech .cinema-caption {
+  margin: 0;
+  text-align: left;
+  text-shadow: none;
+  pointer-events: auto;
+  font-size: 14px;
+}
+
+.potato-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--tone-b-soft);
+  border: 1px solid var(--tone-b-border);
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.potato-avatar--sm {
+  width: 26px;
+  height: 26px;
+  font-size: 15px;
+}
+
+.potato-speech.is-speaking .potato-avatar {
+  animation: potatoTalkBob 680ms ease-in-out infinite;
+}
+
+.classic-feedback-lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
+}
+
+.pin-feedback::before {
+  content: "🥔 ";
+  font-style: normal;
 }
 
 /* --------------------------------------------------------------------------
@@ -5132,7 +5228,7 @@ svg *:focus {
             id="btn-mode-interactive"
             role="tab"
             aria-selected="false"
-          >✦ Interactive 3D Mode</button>
+          >🥔 Help from Potato</button>
         </div>
 
         <button
@@ -5210,11 +5306,14 @@ svg *:focus {
           </div>
 
           <div class="classic-feedback-bar" id="classic-feedback-bar">
-            <p class="classic-feedback-text" id="classic-feedback-text">
-              Pick an option above if you want to solve it directly — or flip on Interactive 3D Mode if it feels tricky!
-            </p>
+            <div class="classic-feedback-lead">
+              <span class="potato-avatar potato-avatar--sm" aria-hidden="true">🥔</span>
+              <p class="classic-feedback-text" id="classic-feedback-text">
+                Pick an option above if you want to solve it directly — or tap Help from Potato if it feels tricky!
+              </p>
+            </div>
             <button type="button" class="classic-launch-btn" id="btn-classic-launch">
-              <span>✦ Switch to Interactive 3D Mode</span>
+              <span>🥔 Help from Potato</span>
             </button>
           </div>
         </article>
@@ -5447,9 +5546,12 @@ svg *:focus {
         </div>
       </div>
 
-      <h1 class="cinema-caption" id="cinema-caption" aria-live="polite">
-        Ring spins toward snap — does a 2× thicker wire survive faster?
-      </h1>
+      <div class="potato-speech" id="potato-speech">
+        <span class="potato-avatar" id="potato-avatar" aria-hidden="true">🥔</span>
+        <h1 class="cinema-caption" id="cinema-caption" aria-live="polite">
+          Ring spins toward snap — does a 2× thicker wire survive faster?
+        </h1>
+      </div>
 
       <button
         type="button"
@@ -5457,9 +5559,9 @@ svg *:focus {
         id="btn-ask-trigger"
         aria-expanded="false"
         aria-controls="ask-drawer"
-        title="Ask questions, get simpler hints, or explore what-ifs"
+        title="Ask Potato for hints, analogies, or deeper explanations"
       >
-        <span id="ask-trigger-label">Stuck? Ask 💬</span>
+        <span id="ask-trigger-label">Ask Potato 🥔</span>
         <span class="ask-badge" id="ask-badge">6</span>
       </button>
     </footer>
@@ -14348,6 +14450,7 @@ svg *:focus {
       orbTrack: document.getElementById('orb-track'),
       orbFill: document.getElementById('orb-fill'),
       orbTime: document.getElementById('orb-time'),
+      potatoSpeech: document.getElementById('potato-speech'),
       cinemaCaption: document.getElementById('cinema-caption'),
       btnAskTrigger: document.getElementById('btn-ask-trigger'),
       askTriggerLabel: document.getElementById('ask-trigger-label'),
@@ -14425,22 +14528,22 @@ svg *:focus {
       a: {
         correct: false,
         feedback:
-          'Not quite 1 rad/s — that would happen if the radius were 2 m! Want to see how stress builds up inside the 3D wire?'
+          'Not quite 1 rad/s — that would happen if the radius were 2 m! Tap Help from Potato to look inside the 3D wire!'
       },
       b: {
         correct: true,
         feedback:
-          'Spot on! ω = (1/r)√(σ/ρ) = 2 rad/s. Curious why wire thickness A cancels out? Flip into 3D Mode to look inside the wire cross-section!'
+          'Spot on! ω = (1/r)√(σ/ρ) = 2 rad/s. Curious why wire thickness A cancels out? Tap Help from Potato to zoom inside the wire cross-section!'
       },
       c: {
         correct: false,
         feedback:
-          'Close! 4 is σ/ρ itself — remember stress climbs with ω², so we take a square root! Switch to Interactive 3D Mode to build it visually.'
+          'Close! 4 is σ/ρ itself — remember stress climbs with ω², so we take a square root! Tap Help from Potato to build it step by step.'
       },
       d: {
         correct: false,
         feedback:
-          'Classic exam trap! √2 ≈ 1.41 rad/s happens when you count only ONE cut end of a half-ring instead of TWO. Watch it race live in 3D Mode!'
+          'Classic exam trap! √2 ≈ 1.41 rad/s happens when you count only ONE cut end of a half-ring instead of TWO. Let Potato show you live!'
       }
     };
 
@@ -14507,13 +14610,13 @@ svg *:focus {
     function wordCadenceDelay(word, baseMs) {
       if (!word) return baseMs;
       const trimmed = word.trim();
-      if (/[.!?…]$/.test(trimmed)) return baseMs + 185;
-      if (/[,;:—–-]$/.test(trimmed)) return baseMs + 110;
+      if (/[.!?…]$/.test(trimmed)) return baseMs + 95;
+      if (/[,;:—–-]$/.test(trimmed)) return baseMs + 55;
       return baseMs;
     }
 
     /**
-     * Streams plain text word-by-word at a brisk spoken pace (~250ms/word) & glowing caret.
+     * Streams plain text word-by-word at Potato's live dictation pace (~125ms/word) & glowing caret.
      * Clicking/tapping the streaming text snaps immediately to the full line.
      */
     function streamText(targetEl, text, opts) {
@@ -14521,7 +14624,7 @@ svg *:focus {
       cancelStream(targetEl);
       const cfg = opts || {};
       const fullText = String(text == null ? '' : text);
-      const baseMs = typeof cfg.wordDelayMs === 'number' ? cfg.wordDelayMs : 250;
+      const baseMs = typeof cfg.wordDelayMs === 'number' ? cfg.wordDelayMs : 125;
       const onDone = typeof cfg.onDone === 'function' ? cfg.onDone : null;
 
       if (!fullText || cfg.immediate || prefersReducedMotion) {
@@ -14581,13 +14684,13 @@ svg *:focus {
 
     /**
      * Streams rich HTML (preserving <span class="math">, fractions, pills, inline tokens)
-     * by revealing text words and inline math/pill units progressively at a brisk spoken pace.
+     * by revealing text words and inline math/pill units progressively at Potato's live pace.
      */
     function streamHtml(targetEl, html, opts) {
       if (!targetEl) return;
       cancelStream(targetEl);
       const cfg = opts || {};
-      const baseMs = typeof cfg.wordDelayMs === 'number' ? cfg.wordDelayMs : 245;
+      const baseMs = typeof cfg.wordDelayMs === 'number' ? cfg.wordDelayMs : 120;
       const onDone = typeof cfg.onDone === 'function' ? cfg.onDone : null;
 
       targetEl.innerHTML = html || '';
@@ -14684,7 +14787,7 @@ svg *:focus {
         if (!unit.isBlock && unit.el.parentNode) {
           unit.el.parentNode.insertBefore(caret, unit.el.nextSibling);
         }
-        const delay = unit.isBlock ? baseMs + 175 : wordCadenceDelay(unit.text, baseMs);
+        const delay = unit.isBlock ? baseMs + 90 : wordCadenceDelay(unit.text, baseMs);
         handle.timer = setTimeout(step, delay);
       }
 
@@ -14759,9 +14862,15 @@ svg *:focus {
       const nextText = text || '';
       clearTimeout(state.captionTimer);
       el.cinemaCaption.classList.remove('is-updating');
+      if (el.potatoSpeech) {
+        el.potatoSpeech.classList.toggle('is-speaking', !immediate && Boolean(nextText));
+      }
       streamText(el.cinemaCaption, nextText, {
-        wordDelayMs: 265,
-        immediate: Boolean(immediate)
+        wordDelayMs: 130,
+        immediate: Boolean(immediate),
+        onDone() {
+          if (el.potatoSpeech) el.potatoSpeech.classList.remove('is-speaking');
+        }
       });
     }
 
@@ -15122,7 +15231,7 @@ svg *:focus {
               if (txt && !t.dataset.streamedOnce) {
                 t.dataset.streamedOnce = '1';
                 streamText(t, txt, {
-                  wordDelayMs: 250,
+                  wordDelayMs: 125,
                   onDone() {
                     p.querySelectorAll('.stream-controls-wait').forEach((c) =>
                       c.classList.add('is-ready')
@@ -15297,7 +15406,7 @@ svg *:focus {
 
             feedbackEl.className = 'pin-feedback is-ok';
             streamText(feedbackEl, opt.feedback, {
-              wordDelayMs: 250,
+              wordDelayMs: 125,
               onDone: () => schedulePinLayout()
             });
             ringCanvas.triggerCelebration('solve');
@@ -15347,7 +15456,7 @@ svg *:focus {
 
             feedbackEl.className = 'pin-feedback is-trap';
             streamText(feedbackEl, opt.feedback, {
-              wordDelayMs: 250,
+              wordDelayMs: 125,
               onDone: () => schedulePinLayout()
             });
             el.btnAskTrigger.classList.add('is-invited');
@@ -15758,7 +15867,7 @@ svg *:focus {
             }
 
             streamText(feedbackEl, tile.correctFeedback || 'Locked in!', {
-              wordDelayMs: 250,
+              wordDelayMs: 125,
               onDone() {
                 schedulePinLayout();
                 if (launchFollowUp) {
@@ -15783,7 +15892,7 @@ svg *:focus {
             }
             feedbackEl.className = 'pin-feedback is-trap';
             streamText(feedbackEl, tile.wrongHint || 'Try another piece of the vector!', {
-              wordDelayMs: 250,
+              wordDelayMs: 125,
               onDone: () => schedulePinLayout()
             });
             el.btnAskTrigger.classList.add('is-invited');
@@ -16268,7 +16377,7 @@ svg *:focus {
               btn.classList.add(opt.isCorrect ? 'is-correct' : 'is-wrong');
               feedbackEl.className = 'pin-feedback ' + (opt.isCorrect ? 'is-ok' : 'is-trap');
               streamText(feedbackEl, opt.feedback, {
-                wordDelayMs: 250,
+                wordDelayMs: 125,
                 onDone: () => schedulePinLayout()
               });
 
@@ -16713,7 +16822,7 @@ svg *:focus {
       if (!node) return;
       const stageInfo = getStageInfo(node.stage);
       el.askDrawerKicker.textContent =
-        'Step ' + stageInfo.number + ' · ' + stageInfo.title;
+        '🥔 Potato · Step ' + stageInfo.number + ' · ' + stageInfo.title;
       el.askDrawerTitle.textContent = node.title || stageInfo.title;
 
       const body = el.askDrawerBody;
@@ -16758,7 +16867,7 @@ svg *:focus {
         (node.bodyHtml || '');
       body.appendChild(explain);
       streamHtml(explain, combinedHtml, {
-        wordDelayMs: 245,
+        wordDelayMs: 120,
         onDone() {
           wireInlineTokens(explain);
         }
@@ -17469,11 +17578,11 @@ svg *:focus {
       if (el.btnClassicLaunch) {
         el.btnClassicLaunch.classList.toggle('is-pulsing', !spec.correct);
         el.btnClassicLaunch.innerHTML = spec.correct
-          ? '<span>✦ See Why in 3D Cross-Section Mode</span>'
-          : '<span>✦ Stuck? Switch to Interactive 3D Mode</span>';
+          ? '<span>🥔 See Why with Potato</span>'
+          : '<span>🥔 Stuck? Help from Potato</span>';
       }
       if (el.classicFeedbackText) {
-        streamText(el.classicFeedbackText, spec.feedback, { wordDelayMs: 250 });
+        streamText(el.classicFeedbackText, spec.feedback, { wordDelayMs: 125 });
       }
       if (spec.correct) {
         ringCanvas.triggerCelebration('solve');
