@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" id="meta-theme-color" content="#07090F">
+  <meta name="color-scheme" content="dark light">
   <title>Rotating Ring Cinema — Breaking Stress Interactive Physics Studio</title>
   <meta name="description" content="Playable interactive physics cinema for Question 2 (Rotating Ring Breaking Stress): watch the 3D ring spin toward snap, tap glowing geometry clues, resolve two cut tensions, tap-to-cancel dθ and wire area A, and explore all 50 Socratic learning steps.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' fill='none'%3E%3Crect width='32' height='32' rx='8' fill='%2307090F'/%3E%3Cellipse cx='16' cy='16' rx='10' ry='5.5' stroke='%2338BDF8' stroke-width='2.6'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23FBBF24'/%3E%3C/svg%3E">
@@ -88,6 +90,7 @@
   /* Luminous Aqua-Teal — Tiny Slice dθ Cancellation & What-If Curiosity */
   --tone-mystery: #22D3EE;
   --tone-mystery-soft: rgba(34, 211, 238, 0.16);
+  --tone-mystery-soft-hover: rgba(34, 211, 238, 0.24);
   --tone-mystery-border: rgba(34, 211, 238, 0.48);
   --tone-mystery-glow: 0 0 26px rgba(34, 211, 238, 0.34);
 
@@ -173,23 +176,23 @@
   --tone-a-border: rgba(37, 99, 235, 0.34);
   --tone-a-glow: 0 6px 20px rgba(37, 99, 235, 0.18);
 
-  /* Warm Orange — Tension Arrows, High Stress & Starter Hints */
-  --tone-b: #EA580C;
-  --tone-b-bright: #C2410C;
-  --tone-b-deep: #9A3412;
-  --tone-b-soft: rgba(234, 88, 12, 0.10);
-  --tone-b-soft-hover: rgba(234, 88, 12, 0.17);
-  --tone-b-border: rgba(234, 88, 12, 0.34);
-  --tone-b-glow: 0 6px 20px rgba(234, 88, 12, 0.16);
+  /* Deep Burnt Orange — Tension Arrows, High Stress & Starter Hints (>5.1:1 WCAG AA) */
+  --tone-b: #C2410C;
+  --tone-b-bright: #9A3412;
+  --tone-b-deep: #7C2D12;
+  --tone-b-soft: rgba(194, 65, 12, 0.10);
+  --tone-b-soft-hover: rgba(194, 65, 12, 0.18);
+  --tone-b-border: rgba(194, 65, 12, 0.36);
+  --tone-b-glow: 0 6px 20px rgba(194, 65, 12, 0.16);
 
-  /* Emerald — Correct, Invariant Rim Speed & Unlocks */
-  --tone-ok: #059669;
-  --tone-ok-bright: #047857;
-  --tone-ok-deep: #065F46;
-  --tone-ok-soft: rgba(5, 150, 105, 0.11);
-  --tone-ok-soft-hover: rgba(5, 150, 105, 0.18);
-  --tone-ok-border: rgba(5, 150, 105, 0.36);
-  --tone-ok-glow: 0 8px 22px rgba(5, 150, 105, 0.18);
+  /* Deep Emerald — Correct, Invariant Rim Speed & Unlocks (>5.4:1 WCAG AA) */
+  --tone-ok: #047857;
+  --tone-ok-bright: #065F46;
+  --tone-ok-deep: #064E3B;
+  --tone-ok-soft: rgba(4, 120, 87, 0.11);
+  --tone-ok-soft-hover: rgba(4, 120, 87, 0.18);
+  --tone-ok-border: rgba(4, 120, 87, 0.36);
+  --tone-ok-glow: 0 8px 22px rgba(4, 120, 87, 0.18);
 
   /* Coral — Snap Limit, Traps & Wrong */
   --tone-trap: #E11D48;
@@ -203,6 +206,7 @@
   /* Deep Teal — Tiny Slice dθ Cancellation & What-If Curiosity */
   --tone-mystery: #0E7490;
   --tone-mystery-soft: rgba(14, 116, 144, 0.11);
+  --tone-mystery-soft-hover: rgba(14, 116, 144, 0.18);
   --tone-mystery-border: rgba(14, 116, 144, 0.36);
   --tone-mystery-glow: 0 6px 20px rgba(14, 116, 144, 0.18);
 
@@ -404,14 +408,14 @@ svg *:focus {
 
 .stage-status-chip {
   position: fixed;
-  top: 66px;
+  top: calc(var(--bar-h, 54px) + 4px + env(safe-area-inset-top, 0px));
   left: 50%;
   transform: translateX(-50%);
   z-index: var(--z-scrim);
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 12px;
+  padding: 4px 12px;
   border-radius: var(--radius-pill);
   background: var(--glass-bg-soft);
   backdrop-filter: var(--glass-blur-soft);
@@ -689,6 +693,27 @@ svg *:focus {
   transform: scale(0.92);
 }
 
+.icon-btn .sound-slash {
+  opacity: 0;
+  transition: opacity 160ms var(--ease-smooth);
+}
+
+.icon-btn .sound-waves {
+  transition: opacity 160ms var(--ease-smooth);
+}
+
+.icon-btn.is-muted {
+  color: var(--ink-subtle);
+}
+
+.icon-btn.is-muted .sound-waves {
+  opacity: 0.16;
+}
+
+.icon-btn.is-muted .sound-slash {
+  opacity: 1;
+}
+
 .icon-pair-divider {
   width: 1px;
   height: 16px;
@@ -712,17 +737,24 @@ svg *:focus {
   border: 1px solid var(--glass-border);
   box-shadow: var(--shadow-sheet), var(--glass-specular);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transform: translate3d(-50%, -12px, 0) scale(0.985);
   transition:
     opacity 240ms var(--ease-spring),
-    transform 300ms var(--ease-spring);
+    transform 300ms var(--ease-spring),
+    visibility 240ms step-end;
 }
 
 .question-ribbon.is-open {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
   transform: translate3d(-50%, 0, 0) scale(1);
+  transition:
+    opacity 240ms var(--ease-spring),
+    transform 300ms var(--ease-spring),
+    visibility 0ms linear;
 }
 
 .question-ribbon-inner {
@@ -880,16 +912,12 @@ svg *:focus {
   transform: translate3d(var(--px, 50vw), var(--py, 50vh), 0) translate(var(--ax), var(--ay));
   pointer-events: none;
   opacity: 0;
-  scale: 0.88;
-  will-change: transform, opacity, scale;
-  transition:
-    opacity 280ms var(--ease-spring),
-    scale 360ms var(--ease-spring);
+  will-change: transform, opacity;
+  transition: opacity 280ms var(--ease-spring);
 }
 
 .scene-pin.is-visible {
   opacity: 1;
-  scale: 1;
   pointer-events: auto;
 }
 
@@ -899,7 +927,6 @@ svg *:focus {
 
 .scene-pin.is-leaving {
   opacity: 0;
-  scale: 0.92;
   pointer-events: none;
 }
 
@@ -1021,8 +1048,8 @@ svg *:focus {
 .scene-yn {
   position: relative;
   min-width: 248px;
-  max-width: min(332px, calc(100vw - 28px));
-  padding: 13px 15px 14px;
+  max-width: min(356px, calc(100vw - 28px));
+  padding: 12px 15px;
   border-radius: var(--radius-lg);
   background: var(--glass-bg-strong);
   backdrop-filter: var(--glass-blur);
@@ -1031,7 +1058,7 @@ svg *:focus {
   box-shadow: var(--shadow-pin), var(--glass-specular), var(--pin-accent-glow, 0 0 0 transparent);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   text-align: center;
 }
 
@@ -1642,6 +1669,7 @@ svg *:focus {
   font-family: var(--font-math);
   font-size: clamp(17px, 2.2vw, 21px);
   color: var(--ink-primary);
+  animation: fusionRowIn 320ms var(--ease-spring) both;
   transition:
     transform 460ms var(--ease-spring),
     opacity 360ms var(--ease-smooth),
@@ -1705,8 +1733,8 @@ svg *:focus {
 
 .tap-integral:hover:not(.is-cancelled) {
   transform: scale(1.06);
-  background: rgba(34, 211, 238, 0.24);
-  box-shadow: 0 0 34px rgba(34, 211, 238, 0.48);
+  background: var(--tone-mystery-soft-hover);
+  box-shadow: var(--tone-mystery-glow);
 }
 
 .tap-integral:active:not(.is-cancelled) {
@@ -1846,8 +1874,8 @@ svg *:focus {
 .twist-control-card {
   position: relative;
   min-width: 264px;
-  max-width: min(370px, calc(100vw - 28px));
-  padding: 13px 16px;
+  max-width: min(378px, calc(100vw - 28px));
+  padding: 12px 15px;
   border-radius: var(--radius-lg);
   background: var(--glass-bg-strong);
   backdrop-filter: var(--glass-blur);
@@ -1857,8 +1885,34 @@ svg *:focus {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   text-align: center;
+}
+
+.twist-control-card .pin-actions,
+.twist-actions {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.twist-control-card .pin-next-btn,
+.twist-actions .pin-next-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.twist-control-card .pin-secondary-btn,
+.twist-control-card .pin-why-btn,
+.twist-actions .pin-secondary-btn,
+.twist-actions .pin-why-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  white-space: nowrap;
 }
 
 .twist-choice-row {
@@ -2271,18 +2325,29 @@ svg *:focus {
   box-shadow: var(--shadow-sheet), var(--glass-specular-strong);
   overflow: hidden;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transform: translate3d(0, 22px, 0) scale(0.97);
   transform-origin: bottom right;
   transition:
     opacity 240ms var(--ease-spring),
-    transform 320ms var(--ease-spring);
+    transform 320ms var(--ease-spring),
+    visibility 240ms step-end;
 }
 
 .ask-drawer.is-open {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
   transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 240ms var(--ease-spring),
+    transform 320ms var(--ease-spring),
+    visibility 0ms linear;
+}
+
+.drawer-overlay:not(.is-open) {
+  visibility: hidden;
 }
 
 .ask-drawer-head {
@@ -2492,7 +2557,7 @@ svg *:focus {
 }
 
 .ask-chip--whatif:hover {
-  background: rgba(34, 211, 238, 0.24);
+  background: var(--tone-mystery-soft-hover);
 }
 
 .ask-chip--back {
@@ -2589,17 +2654,24 @@ svg *:focus {
   border: 1px solid var(--glass-border-strong);
   box-shadow: var(--shadow-sheet), var(--glass-specular-strong);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transform: translateY(-8px) scale(0.975);
   transition:
     opacity 200ms var(--ease-spring),
-    transform 240ms var(--ease-spring);
+    transform 240ms var(--ease-spring),
+    visibility 200ms step-end;
 }
 
 .floating-popover.is-open {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
   transform: translateY(0) scale(1);
+  transition:
+    opacity 200ms var(--ease-spring),
+    transform 240ms var(--ease-spring),
+    visibility 0ms linear;
 }
 
 .popover-head {
@@ -2981,17 +3053,24 @@ svg *:focus {
   backdrop-filter: var(--glass-blur-soft);
   -webkit-backdrop-filter: var(--glass-blur-soft);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transform: scale(1.02);
   transition:
     opacity 280ms var(--ease-spring),
-    transform 320ms var(--ease-spring);
+    transform 320ms var(--ease-spring),
+    visibility 280ms step-end;
 }
 
 .constellation-curtain.is-open {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
   transform: scale(1);
+  transition:
+    opacity 280ms var(--ease-spring),
+    transform 320ms var(--ease-spring),
+    visibility 0ms linear;
 }
 
 .constellation-top {
@@ -3295,6 +3374,7 @@ svg *:focus {
 .math-upright,
 .math .op {
   font-style: normal;
+  font-variant-numeric: tabular-nums;
 }
 
 .math sub,
@@ -3535,7 +3615,9 @@ svg *:focus {
   z-index: var(--z-toast);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  max-width: calc(100vw - 24px);
   padding: 8px 16px;
   border-radius: var(--radius-pill);
   background: var(--glass-bg-strong);
@@ -3546,6 +3628,7 @@ svg *:focus {
   color: var(--ink-primary);
   font-size: 13px;
   font-weight: 600;
+  text-align: center;
   pointer-events: none;
   opacity: 0;
   transform: translate3d(-50%, -10px, 0) scale(0.96);
@@ -3554,6 +3637,16 @@ svg *:focus {
 
 .cinema-toast.is-visible {
   opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.cinema-app[data-view="classic"] .cinema-toast {
+  top: auto;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translate3d(-50%, 10px, 0) scale(0.96);
+}
+
+.cinema-app[data-view="classic"] .cinema-toast.is-visible {
   transform: translate3d(-50%, 0, 0) scale(1);
 }
 
@@ -3794,10 +3887,7 @@ svg *:focus {
     border-color 220ms var(--ease-smooth),
     color 220ms var(--ease-smooth),
     box-shadow 220ms var(--ease-smooth),
-    opacity 320ms var(--ease-smooth),
-    max-width 360ms var(--ease-spring),
-    padding 320ms var(--ease-spring),
-    margin 320ms var(--ease-spring);
+    opacity 320ms var(--ease-smooth);
 }
 
 .fusion-cancel-chip::after,
@@ -3823,8 +3913,8 @@ svg *:focus {
 .fusion-cancel-chip:hover:not(.is-cancelled):not(.is-locked):not(:disabled),
 .tap-cancel-token:hover:not(.is-cancelled):not(.is-locked):not(:disabled) {
   transform: translateY(-1px) scale(1.07);
-  background: rgba(34, 211, 238, 0.24);
-  box-shadow: 0 0 34px rgba(34, 211, 238, 0.50);
+  background: var(--tone-mystery-soft-hover);
+  box-shadow: var(--tone-mystery-glow);
 }
 
 .fusion-cancel-chip:active:not(.is-cancelled):not(.is-locked):not(:disabled),
@@ -3853,7 +3943,7 @@ svg *:focus {
 .fusion-cancel-chip--area:hover:not(.is-cancelled):not(.is-locked):not(:disabled),
 .tap-cancel-token--area:hover:not(.is-cancelled):not(.is-locked):not(:disabled) {
   background: var(--tone-b-soft-hover);
-  box-shadow: 0 0 32px rgba(251, 191, 36, 0.46);
+  box-shadow: var(--tone-b-glow);
 }
 
 .fusion-cancel-chip--solve,
@@ -3868,7 +3958,7 @@ svg *:focus {
 .fusion-cancel-chip--solve:hover:not(.is-cancelled):not(.is-locked):not(:disabled),
 .tap-cancel-token--solve:hover:not(.is-cancelled):not(.is-locked):not(:disabled) {
   background: var(--tone-ok-soft-hover);
-  box-shadow: 0 0 34px rgba(52, 211, 153, 0.48);
+  box-shadow: var(--tone-ok-glow);
 }
 
 .fusion-cancel-chip.is-locked,
@@ -4055,21 +4145,32 @@ svg *:focus {
   }
 }
 
+@keyframes askPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: var(--tone-a-glow), 0 0 0 0 rgba(56, 189, 248, 0.42);
+  }
+  50% {
+    transform: scale(1.028);
+    box-shadow: var(--tone-a-glow), 0 0 0 8px rgba(56, 189, 248, 0);
+  }
+}
+
 @keyframes pinShake {
   0%, 100% {
-    margin-left: 0;
+    translate: 0 0;
   }
   22% {
-    margin-left: -6px;
+    translate: -6px 0;
   }
   44% {
-    margin-left: 6px;
+    translate: 6px 0;
   }
   66% {
-    margin-left: -4px;
+    translate: -4px 0;
   }
   84% {
-    margin-left: 3px;
+    translate: 3px 0;
   }
 }
 
@@ -4096,6 +4197,28 @@ svg *:focus {
   }
 }
 
+@keyframes fusionRowIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes potatoSpeakRing {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
 @keyframes heroBloom {
   0% {
     opacity: 0;
@@ -4117,377 +4240,67 @@ svg *:focus {
 }
 
 /* --------------------------------------------------------------------------
-   13. Responsive Mobile & Tablet Layouts (<= 768px, <= 640px & <= 480px)
+   13. Traditional Classic Exam View, Mode Toggle, Cutaway Morph & Potato Pill
+   (Placed ABOVE all responsive @media queries so mobile overrides always win)
    -------------------------------------------------------------------------- */
-@media (max-width: 768px) {
-  .whisper-bar {
-    padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 6px;
-    gap: 6px;
-  }
-
-  .whisper-left,
-  .whisper-right {
-    gap: 6px;
-  }
-
-  .step-pill-btn {
-    padding: 0 11px;
-    gap: 7px;
-    max-width: 190px;
-    min-height: 40px;
-  }
-
-  .mini-progress {
-    width: 28px;
-  }
-
-  .question-pill-btn,
-  .notes-pill,
-  .map-pill,
-  .speeds-pill,
-  .lab-pill {
-    min-height: 40px;
-    padding: 0 11px;
-    font-size: 12px;
-  }
-
-  .icon-pair {
-    min-height: 40px;
-  }
-
-  .icon-btn {
-    width: 36px;
-    height: 36px;
-  }
-
-  /* Bottom Bar Compact Single-Row on Tablet/Mobile */
-  .caption-bar {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 8px;
-    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .orb-scrubber {
-    display: none;
-  }
-
-  .replay-orb {
-    padding: 3px 8px 3px 4px;
-    gap: 4px;
-    min-height: 44px;
-  }
-
-  .orb-btn {
-    min-width: 36px;
-    height: 36px;
-  }
-
-  .cinema-caption {
-    font-size: 13px;
-    line-height: 1.34;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .ask-trigger {
-    min-height: 44px;
-    padding: 0 13px;
-    font-size: 13px;
-  }
-
-  /* Drawer becomes Full-Width Bottom Sheet */
-  .ask-drawer {
-    left: 10px;
-    right: 10px;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    width: auto;
-    max-height: 74dvh;
-    transform-origin: bottom center;
-  }
-
-  /* Popovers clamp neatly inside mobile viewport */
-  .step-menu,
-  .notes-popover,
-  .speeds-popover,
-  .lab-popover {
-    left: 10px;
-    right: 10px;
-    width: auto;
-    top: calc(58px + env(safe-area-inset-top, 0px));
-  }
-
-  .question-ribbon {
-    top: calc(58px + env(safe-area-inset-top, 0px));
-    width: calc(100vw - 20px);
-  }
-
-  .scene-twist-bar {
-    top: calc(58px + env(safe-area-inset-top, 0px));
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .scene-twist-bar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .constellation-top {
-    padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 8px;
-  }
-
-  .constellation-legend {
-    display: none;
-  }
-
-  .constellation-inspector {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    width: calc(100vw - 20px);
-    margin-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .constellation-jump-btn {
-    width: 100%;
-    min-height: 44px;
-  }
+.cinema-app[data-view="classic"] .whisper-bar {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 220ms var(--ease-smooth),
+    transform 240ms var(--ease-smooth),
+    visibility 240ms step-end;
 }
 
-@media (max-width: 640px) {
-  /* Keep top bar crisp single-row with 0 clipping and 0 overlap on 390px screens */
-  .whisper-bar {
-    padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 6px;
-    gap: 4px;
-  }
-
-  .whisper-left,
-  .whisper-right {
-    gap: 4px;
-  }
-
-  .whisper-left {
-    flex: 0 1 auto;
-    min-width: 0;
-  }
-
-  .whisper-right {
-    flex-shrink: 0;
-  }
-
-  .step-pill-btn {
-    max-width: 110px;
-    min-height: 36px;
-    height: 36px;
-    padding: 0 9px;
-    gap: 5px;
-    font-size: 12px;
-  }
-
-  .step-pill-label {
-    font-size: 12px;
-  }
-
-  .mini-progress {
-    display: none;
-  }
-
-  .question-pill-btn,
-  .notes-pill,
-  .map-pill,
-  .speeds-pill,
-  .lab-pill {
-    min-height: 36px;
-    height: 36px;
-    padding: 0 7px;
-    gap: 4px;
-    font-size: 12px;
-  }
-
-  .question-pill-dot {
-    width: 5px;
-    height: 5px;
-  }
-
-  .notes-count {
-    min-width: 20px;
-    height: 20px;
-    padding: 0 5px;
-    font-size: 12px;
-  }
-
-  .speeds-pill .pill-text-long,
-  .lab-pill .pill-text-long,
-  .map-pill .pill-text-long,
-  .notes-pill .pill-text-long,
-  .question-pill-btn .pill-text-long {
-    display: none;
-  }
-
-  .icon-pair {
-    min-height: 36px;
-    height: 36px;
-    padding: 1px;
-  }
-
-  .icon-pair .icon-btn {
-    width: 32px;
-    height: 32px;
-  }
-
-  /* Ensure in-scene pins stay safely inside 390px screens */
-  .scene-yn,
-  .scene-blank-card,
-  .scene-duel-card,
-  .twist-control-card {
-    min-width: 224px;
-    max-width: calc(100vw - 20px);
-    padding: 12px 13px;
-  }
-
-  .scene-fusion-stage {
-    width: calc(100vw - 20px);
-    padding: 15px 14px 16px;
-    gap: 11px;
-  }
-
-  .fusion-eq-row {
-    font-size: 16px;
-    padding: 10px 11px;
-  }
-
-  .fusion-cancel-chip,
-  .tap-cancel-token {
-    min-height: 44px;
-    min-width: 44px;
-    padding: 4px 11px;
-  }
-
-  .rim-speed-pill {
-    font-size: 12px;
-    padding: 5px 11px;
-    max-width: 100%;
-  }
-
-  .stress-meter-pill {
-    padding: 8px 10px;
-  }
-
-  .scene-path-pill {
-    max-width: calc(100vw - 20px);
-    padding: 8px 12px;
-  }
-
-  .orbit-tile {
-    min-height: 44px;
-    min-width: 70px;
-    padding: 6px 12px;
-    font-size: 15px;
-  }
-
-  .yn-btn,
-  .pin-next-btn,
-  .pin-secondary-btn,
-  .pin-why-btn,
-  .twist-choice-btn,
-  .detent-btn {
-    min-height: 44px;
-  }
-
-  /* Bottom Bar: stack caption cleanly above controls on narrow phones if needed, or keep ultra-clean 2-row floating bar */
-  .caption-bar {
-    grid-template-columns: auto 1fr auto;
-    grid-template-rows: auto auto;
-    row-gap: 6px;
-    column-gap: 8px;
-    padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .cinema-caption {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    font-size: 13px;
-    padding: 0 4px;
-  }
-
-  .replay-orb {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .ask-trigger {
-    grid-column: 3;
-    grid-row: 2;
-    padding: 0 14px;
-  }
+.cinema-app[data-view="classic"] .caption-bar {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 220ms var(--ease-smooth),
+    transform 240ms var(--ease-smooth),
+    visibility 240ms step-end;
 }
 
-@media (max-width: 480px) {
-  /* Explicit narrow-phone reinforcement: zero horizontal clipping & guaranteed >=44px primary tap targets */
-  .whisper-bar {
-    gap: 4px;
-    padding: calc(8px + env(safe-area-inset-top, 0px)) 6px 6px;
-  }
-
-  .mini-progress {
-    display: none;
-  }
-
-  .step-pill-btn {
-    max-width: 110px;
-    height: 36px;
-  }
-
-  .mode-return-pill {
-    min-height: 36px;
-    height: 36px;
-    padding: 0 7px;
-    gap: 4px;
-    font-size: 12px;
-  }
-
-  .mode-return-pill .pill-text-long {
-    display: none;
-  }
-
-  .question-pill-btn,
-  .notes-pill,
-  .map-pill,
-  .speeds-pill,
-  .lab-pill {
-    padding: 0 7px;
-    height: 36px;
-  }
-
-  .icon-pair .icon-btn {
-    width: 32px;
-    height: 32px;
-  }
-
-  .rim-speed-pill {
-    white-space: normal;
-    text-align: center;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   14B. Traditional Classic Exam View & Instant Mode Toggle
-   -------------------------------------------------------------------------- */
-.cinema-app[data-view="classic"] .whisper-bar,
-.cinema-app[data-view="classic"] .caption-bar,
 .cinema-app[data-view="classic"] .scene-overlay,
 .cinema-app[data-view="classic"] .stage-status-chip {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 240ms var(--ease-smooth);
+  visibility: hidden;
+  transition:
+    opacity 220ms var(--ease-smooth),
+    visibility 220ms step-end;
 }
 
-.cinema-app[data-view="interactive"] .whisper-bar,
-.cinema-app[data-view="interactive"] .caption-bar,
+.cinema-app[data-view="interactive"] .whisper-bar {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
+  transition:
+    opacity 300ms var(--ease-spring) 70ms,
+    transform 340ms var(--ease-spring) 70ms,
+    visibility 0ms linear;
+}
+
+.cinema-app[data-view="interactive"] .caption-bar {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
+  transition:
+    opacity 320ms var(--ease-spring) 130ms,
+    transform 360ms var(--ease-spring) 130ms,
+    visibility 0ms linear;
+}
+
 .cinema-app[data-view="interactive"] .scene-overlay {
   opacity: 1;
-  transition: opacity 320ms var(--ease-spring) 80ms;
+  visibility: visible;
+  transition:
+    opacity 320ms var(--ease-spring) 80ms,
+    visibility 0ms linear;
 }
 
 .classic-exam-view {
@@ -4506,11 +4319,12 @@ svg *:focus {
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   overflow-y: auto;
   opacity: 1;
+  visibility: visible;
   transform: scale(1);
   transition:
     opacity 320ms var(--ease-spring),
     transform 340ms var(--ease-spring),
-    visibility 340ms step-end;
+    visibility 0ms linear;
 }
 
 .cinema-app[data-theme="light"] .classic-exam-view {
@@ -4527,6 +4341,10 @@ svg *:focus {
   transform: scale(0.975);
   pointer-events: none;
   visibility: hidden;
+  transition:
+    opacity 280ms var(--ease-smooth),
+    transform 320ms var(--ease-spring),
+    visibility 320ms step-end;
 }
 
 .classic-topbar {
@@ -4600,8 +4418,15 @@ svg *:focus {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
+.cinema-app[data-theme="light"] .mode-switch-btn.is-active,
+[data-theme="light"] .mode-switch-btn.is-active {
+  background: #FFFFFF;
+  color: var(--ink-primary);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
 .mode-switch-btn--interactive {
-  background: linear-gradient(135deg, var(--tone-a-soft), rgba(34, 211, 238, 0.16));
+  background: linear-gradient(135deg, var(--tone-a-soft), var(--tone-mystery-soft));
   border: 1px solid var(--tone-a-border);
   color: var(--tone-a-bright);
   box-shadow: var(--tone-a-glow);
@@ -4647,15 +4472,64 @@ svg *:focus {
 }
 
 .classic-card {
+  position: relative;
   width: min(860px, 100%);
   padding: 26px 28px 24px;
   border-radius: var(--radius-xl);
   background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border-strong);
   box-shadow: var(--shadow-sheet), var(--glass-specular-strong);
   display: flex;
   flex-direction: column;
   gap: 20px;
+  transition: transform 340ms var(--ease-spring);
+}
+
+.cinema-app[data-view="interactive"] .classic-card {
+  transform: scale(0.968) translateY(-10px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .classic-card {
+    overflow: hidden;
+  }
+
+  .classic-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(56, 189, 248, 0.09),
+      rgba(255, 255, 255, 0.04) 36%,
+      transparent 68%
+    );
+    transition: opacity 260ms var(--ease-smooth);
+    z-index: 0;
+  }
+
+  .cinema-app[data-theme="light"] .classic-card::before {
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(37, 99, 235, 0.065),
+      rgba(255, 255, 255, 0.18) 36%,
+      transparent 68%
+    );
+  }
+
+  .classic-card:hover::before {
+    opacity: 1;
+  }
+
+  .classic-card > * {
+    position: relative;
+    z-index: 1;
+  }
 }
 
 .classic-card-head {
@@ -4741,21 +4615,75 @@ svg *:focus {
 
 .classic-figure {
   margin: 0;
-  padding: 12px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.classic-figure-btn {
+  position: relative;
+  width: 100%;
+  padding: 12px 12px 30px;
   border-radius: var(--radius-lg);
   background: var(--surface-math);
   border: 1px solid var(--glass-border);
   color: var(--ink-primary);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  transition:
+    transform 200ms var(--ease-spring),
+    border-color 200ms var(--ease-smooth),
+    box-shadow 220ms var(--ease-smooth),
+    background-color 200ms var(--ease-smooth);
 }
 
-.classic-figure svg {
+.classic-figure-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--tone-a-border);
+  box-shadow: var(--tone-a-glow);
+}
+
+.classic-figure-btn:active {
+  transform: scale(0.985);
+}
+
+.classic-figure svg,
+.classic-figure-btn svg {
   width: 100%;
   height: auto;
   max-width: 220px;
   display: block;
+}
+
+.classic-figure-cue {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--tone-a-soft);
+  border: 1px solid var(--tone-a-border);
+  color: var(--tone-a-bright);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  transition: background-color 180ms var(--ease-smooth), color 180ms var(--ease-smooth);
+}
+
+.classic-figure-btn:hover .classic-figure-cue {
+  background: var(--tone-a-soft-hover);
+  color: var(--ink-primary);
+}
+
+.cinema-app[data-theme="light"] .classic-figure-cue {
+  color: var(--tone-a-deep);
 }
 
 .classic-mcq-grid {
@@ -4765,6 +4693,8 @@ svg *:focus {
 }
 
 .classic-mcq-btn {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -4810,6 +4740,7 @@ svg *:focus {
 .mcq-val {
   font-size: 16px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-primary);
 }
 
@@ -4817,6 +4748,16 @@ svg *:focus {
   background: var(--tone-ok-soft);
   border-color: var(--tone-ok);
   box-shadow: var(--tone-ok-glow);
+}
+
+.classic-mcq-btn.is-correct::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.22), transparent);
+  pointer-events: none;
+  animation: unlockSweep 920ms var(--ease-spring) 1 forwards;
 }
 
 .classic-mcq-btn.is-correct .mcq-letter {
@@ -4860,6 +4801,13 @@ svg *:focus {
   border-color: var(--tone-trap-border);
 }
 
+.classic-feedback-lead {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1 1 auto;
+}
+
 .classic-feedback-text {
   margin: 0;
   font-size: 14px;
@@ -4868,7 +4816,8 @@ svg *:focus {
   flex: 1 1 auto;
 }
 
-.classic-feedback-bar.is-ok .classic-feedback-text {
+.classic-feedback-bar.is-ok .classic-feedback-text,
+.classic-feedback-bar.is-trap .classic-feedback-text {
   color: var(--ink-primary);
 }
 
@@ -4905,6 +4854,7 @@ svg *:focus {
 .mode-return-pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   min-height: 38px;
   height: 38px;
@@ -4933,14 +4883,16 @@ svg *:focus {
   transform: translateY(-1px);
 }
 
-/* 3D Cross-Section Quick Peek Button inside Scene Pins */
-.pin-peek-btn {
+/* 3D Cross-Section Quick Peek & Interactive 1× ↔ 2× Area Morph Toggle */
+.pin-peek-btn,
+.pin-morph-btn,
+.pin-secondary-btn.is-morph {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 36px;
-  padding: 5px 12px;
+  gap: 6px;
+  min-height: 38px;
+  padding: 5px 13px;
   border-radius: var(--radius-pill);
   background: var(--tone-mystery-soft);
   border: 1px solid var(--tone-mystery-border);
@@ -4951,32 +4903,73 @@ svg *:focus {
   transition:
     transform 160ms var(--ease-spring),
     background-color 170ms var(--ease-smooth),
+    border-color 170ms var(--ease-smooth),
+    color 170ms var(--ease-smooth),
     box-shadow 170ms var(--ease-smooth);
 }
 
-.pin-peek-btn:hover {
+.pin-peek-btn:hover,
+.pin-morph-btn:hover,
+.pin-secondary-btn.is-morph:hover {
   transform: translateY(-1px);
-  background: rgba(34, 211, 238, 0.24);
+  background: var(--tone-mystery-soft-hover);
+  border-color: var(--tone-mystery);
+  color: var(--tone-mystery);
   box-shadow: var(--tone-mystery-glow);
 }
 
-.cinema-app[data-theme="light"] .pin-peek-btn {
-  color: var(--tone-a-deep);
+.pin-morph-btn:active,
+.pin-secondary-btn.is-morph:active {
+  transform: scale(0.97);
+}
+
+.pin-morph-btn.is-thick,
+.pin-morph-btn.is-active,
+.pin-morph-btn[aria-pressed="true"],
+.pin-secondary-btn.is-morph.is-thick,
+.pin-secondary-btn.is-morph.is-active,
+.pin-secondary-btn.is-morph[aria-pressed="true"] {
+  background: var(--tone-b-soft);
+  border-color: var(--tone-b-border);
+  color: var(--tone-b);
+  box-shadow: var(--tone-b-glow);
+}
+
+.pin-morph-btn.is-thick:hover,
+.pin-morph-btn.is-active:hover,
+.pin-morph-btn[aria-pressed="true"]:hover,
+.pin-secondary-btn.is-morph.is-thick:hover,
+.pin-secondary-btn.is-morph.is-active:hover,
+.pin-secondary-btn.is-morph[aria-pressed="true"]:hover {
+  background: var(--tone-b-soft-hover);
+  border-color: var(--tone-b);
+  color: var(--tone-b-bright);
+}
+
+.cinema-app[data-theme="light"] .pin-peek-btn,
+.cinema-app[data-theme="light"] .pin-morph-btn,
+.cinema-app[data-theme="light"] .pin-secondary-btn.is-morph {
+  color: var(--tone-mystery);
+}
+
+.cinema-app[data-theme="light"] .pin-morph-btn.is-thick,
+.cinema-app[data-theme="light"] .pin-morph-btn.is-active,
+.cinema-app[data-theme="light"] .pin-morph-btn[aria-pressed="true"],
+.cinema-app[data-theme="light"] .pin-secondary-btn.is-morph.is-thick,
+.cinema-app[data-theme="light"] .pin-secondary-btn.is-morph.is-active,
+.cinema-app[data-theme="light"] .pin-secondary-btn.is-morph[aria-pressed="true"] {
+  color: var(--tone-b);
 }
 
 /* --------------------------------------------------------------------------
-   14C. Live Word-by-Word Streaming Narration (Alive Mentor Voice Feel)
+   13B. Live Word-by-Word Streaming Narration (Crisp GPU-Only Fade)
    -------------------------------------------------------------------------- */
 @keyframes streamWordIn {
   0% {
     opacity: 0;
-    transform: translateY(3px);
-    filter: blur(1.5px);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
   }
 }
 
@@ -4991,7 +4984,7 @@ svg *:focus {
 
 .stream-word {
   display: inline;
-  animation: streamWordIn 170ms var(--ease-spring) both;
+  animation: streamWordIn 150ms var(--ease-smooth) both;
 }
 
 .stream-caret {
@@ -5023,6 +5016,251 @@ svg *:focus {
   transform: translateY(0);
 }
 
+/* --------------------------------------------------------------------------
+   13C. Potato Bot Speech Pill & Talking Avatar
+   -------------------------------------------------------------------------- */
+@keyframes potatoTalkBob {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-2px) rotate(-6deg);
+  }
+  75% {
+    transform: translateY(-1px) rotate(6deg);
+  }
+}
+
+.potato-speech {
+  grid-column: 2;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: min(340px, 42vw);
+  max-width: min(680px, 100%);
+  padding: 7px 16px 7px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur-soft);
+  -webkit-backdrop-filter: var(--glass-blur-soft);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-pill), var(--glass-specular);
+  pointer-events: auto;
+  transition: border-color 200ms var(--ease-smooth), box-shadow 200ms var(--ease-smooth);
+}
+
+.potato-speech.is-speaking {
+  border-color: var(--tone-b-border);
+  box-shadow: var(--shadow-pill), var(--tone-b-glow);
+}
+
+.potato-speech .cinema-caption {
+  margin: 0;
+  text-align: left;
+  text-shadow: none;
+  pointer-events: auto;
+  font-size: 14px;
+}
+
+.potato-avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--tone-b-soft);
+  border: 1px solid var(--tone-b-border);
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.potato-avatar::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid var(--tone-b);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.potato-avatar--sm {
+  width: 26px;
+  height: 26px;
+  font-size: 15px;
+  margin-top: 2px;
+}
+
+.potato-speech.is-speaking .potato-avatar,
+.classic-feedback-bar.is-speaking .potato-avatar {
+  animation: potatoTalkBob 680ms ease-in-out infinite;
+}
+
+.potato-speech.is-speaking .potato-avatar::after,
+.classic-feedback-bar.is-speaking .potato-avatar::after {
+  animation: potatoSpeakRing 1.3s var(--ease-spring) infinite;
+}
+
+.pin-feedback::before {
+  content: "🤖 ";
+  font-style: normal;
+}
+
+/* --------------------------------------------------------------------------
+   14. Responsive Mobile & Tablet Layouts (<= 768px, <= 720px, <= 640px, <= 480px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .whisper-bar {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 6px;
+    gap: 6px;
+  }
+
+  .whisper-left,
+  .whisper-right {
+    gap: 6px;
+  }
+
+  .step-pill-btn {
+    padding: 0 11px;
+    gap: 7px;
+    max-width: 190px;
+    min-height: 40px;
+  }
+
+  .mini-progress {
+    width: 28px;
+  }
+
+  .mode-return-pill,
+  .question-pill-btn,
+  .notes-pill,
+  .map-pill,
+  .speeds-pill,
+  .lab-pill {
+    min-height: 40px;
+    height: 40px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .mode-return-pill .pill-text-long,
+  .question-pill-btn .pill-text-long,
+  .notes-pill .pill-text-long,
+  .map-pill .pill-text-long,
+  .speeds-pill .pill-text-long,
+  .lab-pill .pill-text-long {
+    display: none;
+  }
+
+  .icon-pair {
+    min-height: 40px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  /* Bottom Bar Compact on Tablet */
+  .caption-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .orb-scrubber {
+    display: none;
+  }
+
+  .replay-orb {
+    padding: 3px 8px 3px 4px;
+    gap: 4px;
+    min-height: 44px;
+  }
+
+  .orb-btn {
+    min-width: 36px;
+    height: 36px;
+  }
+
+  .cinema-caption {
+    font-size: 13px;
+    line-height: 1.36;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .ask-trigger {
+    min-height: 44px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+
+  /* Drawer becomes Full-Width Bottom Sheet */
+  .ask-drawer {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: 74dvh;
+    transform-origin: bottom center;
+  }
+
+  /* Popovers clamp neatly inside mobile viewport */
+  .step-menu,
+  .notes-popover,
+  .speeds-popover,
+  .lab-popover {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    top: calc(58px + env(safe-area-inset-top, 0px));
+  }
+
+  .question-ribbon {
+    top: calc(58px + env(safe-area-inset-top, 0px));
+    width: calc(100vw - 20px);
+  }
+
+  .scene-twist-bar {
+    top: calc(58px + env(safe-area-inset-top, 0px));
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .scene-twist-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .constellation-top {
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 8px;
+  }
+
+  .constellation-legend {
+    display: none;
+  }
+
+  .constellation-inspector {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: calc(100vw - 20px);
+    margin-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .constellation-jump-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 720px) {
   .classic-topbar {
     padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 6px;
@@ -5051,7 +5289,15 @@ svg *:focus {
 
   .classic-card {
     padding: 18px 16px 18px;
-    gap: 15px;
+    gap: 14px;
+  }
+
+  .classic-card-head {
+    gap: 6px;
+  }
+
+  .classic-tag {
+    padding: 3px 9px;
   }
 
   .classic-question-grid {
@@ -5059,8 +5305,8 @@ svg *:focus {
     gap: 14px;
   }
 
-  .classic-figure {
-    padding: 8px;
+  .classic-figure-btn {
+    padding: 8px 8px 28px;
   }
 
   .classic-mcq-grid {
@@ -5078,21 +5324,29 @@ svg *:focus {
     width: 100%;
   }
 
-  .mode-return-pill {
-    min-height: 36px;
-    height: 36px;
-    padding: 0 7px;
-  }
-
-  .mode-return-pill .pill-text-long {
-    display: none;
+  /* Two-row mobile cinema caption bar: Potato gets full width on row 1 */
+  .caption-bar {
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto;
+    row-gap: 6px;
+    column-gap: 8px;
+    padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px));
   }
 
   .potato-speech {
     grid-column: 1 / -1;
     grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    border-radius: var(--radius-lg);
     padding: 6px 12px 6px 8px;
     gap: 8px;
+  }
+
+  .potato-speech .cinema-caption {
+    font-size: 13px;
+    line-height: 1.36;
   }
 
   .potato-avatar {
@@ -5100,89 +5354,253 @@ svg *:focus {
     height: 24px;
     font-size: 14px;
   }
-}
 
-/* --------------------------------------------------------------------------
-   14D. Potato Bot Speech Pill & Talking Avatar (Replaces Plain Subtitles)
-   -------------------------------------------------------------------------- */
-@keyframes potatoTalkBob {
-  0%, 100% {
-    transform: translateY(0) rotate(0deg);
+  .replay-orb {
+    grid-column: 1;
+    grid-row: 2;
   }
-  25% {
-    transform: translateY(-2px) rotate(-6deg);
-  }
-  75% {
-    transform: translateY(-1px) rotate(6deg);
+
+  .ask-trigger {
+    grid-column: 3;
+    grid-row: 2;
+    padding: 0 14px;
   }
 }
 
-.potato-speech {
-  grid-column: 2;
-  justify-self: center;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  max-width: min(680px, 100%);
-  padding: 7px 16px 7px 9px;
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur-soft);
-  -webkit-backdrop-filter: var(--glass-blur-soft);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-pill), var(--glass-specular);
-  pointer-events: auto;
-  transition: border-color 200ms var(--ease-smooth), box-shadow 200ms var(--ease-smooth);
+@media (max-width: 640px) {
+  /* Keep top bar crisp single-row with 0 clipping and 0 overlap on 390px screens */
+  .whisper-bar {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 8px 6px;
+    gap: 4px;
+  }
+
+  .whisper-left,
+  .whisper-right {
+    gap: 4px;
+  }
+
+  .whisper-left {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .whisper-right {
+    flex-shrink: 0;
+  }
+
+  .step-pill-btn {
+    max-width: 106px;
+    min-height: 36px;
+    height: 36px;
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .step-pill-label {
+    font-size: 12px;
+  }
+
+  .mini-progress {
+    display: none;
+  }
+
+  .mode-return-pill,
+  .question-pill-btn,
+  .notes-pill,
+  .map-pill,
+  .speeds-pill,
+  .lab-pill {
+    min-height: 36px;
+    height: 36px;
+    padding: 0 7px;
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .question-pill-dot {
+    width: 5px;
+    height: 5px;
+  }
+
+  .notes-count {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    font-size: 12px;
+  }
+
+  .icon-pair {
+    min-height: 36px;
+    height: 36px;
+    padding: 1px;
+  }
+
+  .icon-pair .icon-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  /* Mobile toast placement: bottom on Classic (clears header badge), below topbar on Interactive (clears Ask Potato bar) */
+  .cinema-app[data-view="classic"] .cinema-toast {
+    top: auto;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    transform: translate3d(-50%, 10px, 0) scale(0.96);
+  }
+
+  .cinema-app[data-view="classic"] .cinema-toast.is-visible {
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+
+  .cinema-app[data-view="interactive"] .cinema-toast {
+    top: calc(var(--bar-h-mobile, 48px) + 10px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    transform: translate3d(-50%, -10px, 0) scale(0.96);
+  }
+
+  .cinema-app[data-view="interactive"] .cinema-toast.is-visible {
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+
+  .stage-status-chip {
+    top: calc(var(--bar-h-mobile, 48px) + 4px + env(safe-area-inset-top, 0px));
+  }
+
+  /* Ensure in-scene pins stay safely inside 390px screens */
+  .scene-yn,
+  .scene-blank-card,
+  .scene-duel-card,
+  .twist-control-card {
+    min-width: 224px;
+    max-width: calc(100vw - 20px);
+    padding: 12px 13px;
+  }
+
+  .scene-fusion-stage {
+    width: calc(100vw - 20px);
+    padding: 15px 14px 16px;
+    gap: 11px;
+  }
+
+  .fusion-eq-row {
+    font-size: 16px;
+    padding: 10px 11px;
+  }
+
+  .fusion-cancel-chip,
+  .tap-cancel-token {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 4px 11px;
+  }
+
+  .rim-speed-pill {
+    font-size: 12px;
+    padding: 5px 11px;
+    max-width: 100%;
+  }
+
+  .stress-meter-pill {
+    padding: 8px 10px;
+  }
+
+  .scene-path-pill {
+    max-width: calc(100vw - 20px);
+    padding: 8px 12px;
+  }
+
+  .orbit-tile {
+    min-height: 44px;
+    min-width: 70px;
+    padding: 6px 12px;
+    font-size: 15px;
+  }
+
+  .yn-btn,
+  .pin-next-btn,
+  .pin-secondary-btn,
+  .pin-why-btn,
+  .pin-morph-btn,
+  .twist-choice-btn,
+  .detent-btn {
+    min-height: 44px;
+  }
 }
 
-.potato-speech.is-speaking {
-  border-color: var(--tone-b-border);
-  box-shadow: var(--shadow-pill), 0 0 22px rgba(251, 191, 36, 0.16);
-}
+@media (max-width: 480px) {
+  /* Explicit narrow-phone (390px) reinforcement: zero wrapping/overflow with 3-button icon capsule */
+  .whisper-bar {
+    gap: 3px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 6px 6px;
+  }
 
-.potato-speech .cinema-caption {
-  margin: 0;
-  text-align: left;
-  text-shadow: none;
-  pointer-events: auto;
-  font-size: 14px;
-}
+  .whisper-left,
+  .whisper-right {
+    gap: 3px;
+  }
 
-.potato-avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--tone-b-soft);
-  border: 1px solid var(--tone-b-border);
-  font-size: 16px;
-  line-height: 1;
-  flex-shrink: 0;
-  user-select: none;
-}
+  .mini-progress {
+    display: none;
+  }
 
-.potato-avatar--sm {
-  width: 26px;
-  height: 26px;
-  font-size: 15px;
-}
+  .step-pill-btn {
+    max-width: 86px;
+    min-height: 34px;
+    height: 34px;
+    padding: 0 7px;
+    gap: 4px;
+  }
 
-.potato-speech.is-speaking .potato-avatar {
-  animation: potatoTalkBob 680ms ease-in-out infinite;
-}
+  .mode-return-pill,
+  .map-pill,
+  .speeds-pill,
+  .lab-pill {
+    min-height: 34px;
+    height: 34px;
+    width: 30px;
+    padding: 0;
+    gap: 0;
+  }
 
-.classic-feedback-lead {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1 1 auto;
-}
+  .question-pill-btn {
+    min-height: 34px;
+    height: 34px;
+    padding: 0 6px;
+    gap: 3px;
+  }
 
-.pin-feedback::before {
-  content: "🤖 ";
-  font-style: normal;
+  .notes-pill {
+    min-height: 34px;
+    height: 34px;
+    padding: 0 5px;
+    gap: 3px;
+  }
+
+  .notes-count {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+  }
+
+  .icon-pair {
+    min-height: 34px;
+    height: 34px;
+    padding: 1px;
+  }
+
+  .icon-pair .icon-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .orb-btn .pill-text-long {
+    display: none;
+  }
+
+  .rim-speed-pill {
+    white-space: normal;
+    text-align: center;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -5193,8 +5611,10 @@ svg *:focus {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }
 
@@ -5256,52 +5676,60 @@ svg *:focus {
             <div class="classic-question-copy">
               <h1 class="classic-heading">Rotating Ring Breaking Speed</h1>
               <p class="classic-statement">
-                A ring of radius <span class="math">r</span> made of wire of density <span class="math">ρ</span> is rotated about a stationary vertical axis passing through its centre and perpendicular to the plane of the ring as shown in the figure. Determine the angular velocity (in <span class="math">rad/s</span>) of the ring at which the ring breaks. The wire breaks at tensile stress <span class="math">σ</span>. Ignore gravity.
+                A ring of radius <span class="math">r</span> made of wire of density <span class="math">ρ</span> is rotated about a stationary vertical axis passing through its centre and perpendicular to the plane of the ring as shown in the figure. Determine the angular velocity (in <span class="math"><span class="math-upright">rad/s</span></span>) of the ring at which the ring breaks. The wire breaks at tensile stress <span class="math">σ</span>. Ignore gravity.
               </p>
               <div class="classic-given-row">
-                <span class="classic-given-pill">Given: <span class="math">σ / ρ = 4</span></span>
-                <span class="classic-given-pill">Radius: <span class="math">r = 1 m</span></span>
+                <span class="classic-given-pill">Given: <span class="math">σ <span class="math-upright">/</span> ρ <span class="math-upright">= 4</span></span></span>
+                <span class="classic-given-pill">Radius: <span class="math">r <span class="math-upright">= 1 m</span></span></span>
               </div>
             </div>
 
             <figure class="classic-figure" aria-label="Diagram of a horizontal circular ring of radius r rotating about a central vertical axis">
-              <svg viewBox="0 0 220 156" width="220" height="156" fill="none">
-                <!-- Vertical dashed spin axis -->
-                <line x1="110" y1="14" x2="110" y2="144" stroke="currentColor" stroke-opacity="0.52" stroke-width="1.5" stroke-dasharray="4 4"/>
-                <!-- Curved rotation arrow ω at top of axis -->
-                <path d="M 94 31 A 19 8 0 1 0 126 31" stroke="var(--tone-a)" stroke-width="1.8" stroke-linecap="round"/>
-                <path d="M 122 25 L 128 32 L 120 35" stroke="var(--tone-a)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                <text x="134" y="34" fill="var(--tone-a)" font-family="Georgia, serif" font-style="italic" font-size="14" font-weight="600">ω</text>
-                <!-- Tilted 3D ring outer + inner rim -->
-                <ellipse cx="110" cy="84" rx="74" ry="26" stroke="currentColor" stroke-opacity="0.9" stroke-width="6.5"/>
-                <ellipse cx="110" cy="84" rx="74" ry="26" stroke="var(--tone-a)" stroke-opacity="0.45" stroke-width="2"/>
-                <!-- Radius vector r -->
-                <line x1="110" y1="84" x2="181" y2="84" stroke="var(--tone-b)" stroke-width="2" stroke-linecap="round"/>
-                <circle cx="110" cy="84" r="3.2" fill="currentColor"/>
-                <path d="M 174 80 L 182 84 L 174 88" stroke="var(--tone-b)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                <text x="145" y="76" fill="var(--tone-b)" font-family="Georgia, serif" font-style="italic" font-size="15" font-weight="700">r</text>
-                <!-- Caption label -->
-                <text x="110" y="136" text-anchor="middle" fill="currentColor" fill-opacity="0.62" font-size="12" font-family="system-ui, sans-serif">Vertical axis through centre</text>
-              </svg>
+              <button
+                id="classic-figure-btn"
+                class="classic-figure-btn"
+                type="button"
+                aria-label="Launch 3D interactive ring view with Potato"
+              >
+                <svg viewBox="0 0 220 156" width="220" height="156" fill="none" aria-hidden="true">
+                  <!-- Vertical dashed spin axis -->
+                  <line x1="110" y1="14" x2="110" y2="118" stroke="currentColor" stroke-opacity="0.52" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <!-- Curved rotation arrow ω at top of axis -->
+                  <path d="M 94 31 A 19 8 0 1 0 126 31" stroke="var(--tone-a)" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M 122 25 L 128 32 L 120 35" stroke="var(--tone-a)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="134" y="34" fill="var(--tone-a)" font-family="Georgia, serif" font-style="italic" font-size="14" font-weight="600">ω</text>
+                  <!-- Tilted 3D ring outer + inner rim -->
+                  <ellipse cx="110" cy="84" rx="74" ry="26" stroke="currentColor" stroke-opacity="0.9" stroke-width="6.5"/>
+                  <ellipse cx="110" cy="84" rx="74" ry="26" stroke="var(--tone-a)" stroke-opacity="0.45" stroke-width="2"/>
+                  <!-- Radius vector r -->
+                  <line x1="110" y1="84" x2="181" y2="84" stroke="var(--tone-b)" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="110" cy="84" r="3.2" fill="currentColor"/>
+                  <path d="M 174 80 L 182 84 L 174 88" stroke="var(--tone-b)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="145" y="76" fill="var(--tone-b)" font-family="Georgia, serif" font-style="italic" font-size="15" font-weight="700">r</text>
+                  <!-- Caption label -->
+                  <text x="110" y="136" text-anchor="middle" fill="currentColor" fill-opacity="0.62" font-size="12" font-family="system-ui, sans-serif">Vertical axis through centre</text>
+                </svg>
+                <span class="classic-figure-cue" aria-hidden="true">Tap to spin in 3D ↗</span>
+              </button>
             </figure>
           </div>
 
           <div class="classic-mcq-grid" id="classic-mcq-grid" role="radiogroup" aria-label="Answer options">
-            <button type="button" class="classic-mcq-btn" data-mcq="a">
+            <button type="button" class="classic-mcq-btn" data-mcq="a" role="radio" aria-checked="false">
               <span class="mcq-letter">A</span>
-              <span class="mcq-val"><span class="math">1 rad/s</span></span>
+              <span class="mcq-val"><span class="math"><span class="math-upright">1 rad/s</span></span></span>
             </button>
-            <button type="button" class="classic-mcq-btn" data-mcq="b">
+            <button type="button" class="classic-mcq-btn" data-mcq="b" role="radio" aria-checked="false">
               <span class="mcq-letter">B</span>
-              <span class="mcq-val"><span class="math">2 rad/s</span></span>
+              <span class="mcq-val"><span class="math"><span class="math-upright">2 rad/s</span></span></span>
             </button>
-            <button type="button" class="classic-mcq-btn" data-mcq="c">
+            <button type="button" class="classic-mcq-btn" data-mcq="c" role="radio" aria-checked="false">
               <span class="mcq-letter">C</span>
-              <span class="mcq-val"><span class="math">4 rad/s</span></span>
+              <span class="mcq-val"><span class="math"><span class="math-upright">4 rad/s</span></span></span>
             </button>
-            <button type="button" class="classic-mcq-btn" data-mcq="d">
+            <button type="button" class="classic-mcq-btn" data-mcq="d" role="radio" aria-checked="false">
               <span class="mcq-letter">D</span>
-              <span class="mcq-val"><span class="math">√2 rad/s</span></span>
+              <span class="mcq-val"><span class="math"><span class="math-upright">√2 rad/s</span></span></span>
             </button>
           </div>
 
@@ -5452,6 +5880,21 @@ svg *:focus {
           <button
             type="button"
             class="icon-btn"
+            id="btn-sound-toggle"
+            aria-label="Toggle sound effects"
+            aria-pressed="true"
+            title="Sound effects (S)"
+          >
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.5 6.2h2.4l3.3-2.7v9l-3.3-2.7H2.5z"/>
+              <path class="sound-waves" d="M10.7 5.5a3.5 3.5 0 0 1 0 5M12.6 3.7a6 6 0 0 1 0 8.6"/>
+              <path class="sound-slash" d="M2.4 2.4l11.2 11.2"/>
+            </svg>
+          </button>
+          <span class="icon-pair-divider" aria-hidden="true"></span>
+          <button
+            type="button"
+            class="icon-btn"
             id="btn-theme-toggle"
             aria-label="Switch to Gallery Ivory light theme"
             title="Switch to Gallery Ivory light theme"
@@ -5548,9 +5991,9 @@ svg *:focus {
 
       <div class="potato-speech" id="potato-speech">
         <span class="potato-avatar" id="potato-avatar" aria-hidden="true">🤖</span>
-        <h1 class="cinema-caption" id="cinema-caption" aria-live="polite">
+        <p id="cinema-caption" class="cinema-caption">
           Ring spins toward snap — does a 2× thicker wire survive faster?
-        </h1>
+        </p>
       </div>
 
       <button
@@ -5761,6 +6204,7 @@ svg *:focus {
     </section>
 
     <div class="cinema-toast" id="cinema-toast" role="status" aria-live="polite"></div>
+    <div id="potato-sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   </div>
 
   <script>
@@ -6006,24 +6450,24 @@ svg *:focus {
       muted: '#475569',
       cobalt: '#2563EB',
       cobaltRgb: [37, 99, 235],
-      cobaltBright: '#3B82F6',
+      cobaltBright: '#1D4ED8',
       cobaltGlow: 'rgba(37, 99, 235, 0.26)',
       cobaltFill: 'rgba(37, 99, 235, 0.11)',
       cobaltGhost: 'rgba(37, 99, 235, 0.28)',
       amber: '#EA580C',
       amberRgb: [234, 88, 12],
-      amberBright: '#F97316',
+      amberBright: '#C2410C',
       amberGlow: 'rgba(234, 88, 12, 0.26)',
       amberFill: 'rgba(234, 88, 12, 0.12)',
       amberGhost: 'rgba(234, 88, 12, 0.30)',
       emerald: '#059669',
       emeraldRgb: [5, 150, 105],
-      emeraldBright: '#10B981',
+      emeraldBright: '#047857',
       emeraldGlow: 'rgba(5, 150, 105, 0.26)',
       emeraldFill: 'rgba(5, 150, 105, 0.12)',
       coral: '#E11D48',
       coralRgb: [225, 29, 72],
-      coralBright: '#F43F5E',
+      coralBright: '#BE123C',
       coralGlow: 'rgba(225, 29, 72, 0.28)',
       coralFill: 'rgba(225, 29, 72, 0.12)',
       teal: '#0D9488',
@@ -6377,6 +6821,7 @@ svg *:focus {
     this.theme = 'dark'; // V5 Midnight Ink (#07090F) default
     this.progress = 0;
     this.isPlaying = false;
+    this.hideBreakReadout = false;
     this.solution = this._solveCurrent();
 
     this.width = 640;
@@ -6400,6 +6845,8 @@ svg *:focus {
     this._lastRafTs = null;
     this._ambientTime = 0;
     this._spinAngle = 0.25;
+    this._modeEnterStartTs = 0;
+    this._modeEnterT = 1;
     this._snapBurstTriggered = false;
     this._trapSnapTriggered = false;
     this._snapReleaseAngle = 0.25;
@@ -6412,6 +6859,7 @@ svg *:focus {
 
     // 12 Live Spatial Anchors state
     this._anchors = {};
+    this.anchors = this._anchors;
     this._lastEmittedAnchors = null;
     this._lastAnchorsMeta = null;
 
@@ -6447,6 +6895,8 @@ svg *:focus {
     this._stars = buildStarfield(72);
     this._pointerNormX = 0;
     this._pointerNormY = 0;
+    this._parallaxX = 0;
+    this._parallaxY = 0;
 
     // Sparks, tangential snap particles, shockwaves, backdrop pulse
     this._sparks = [];
@@ -6565,6 +7015,8 @@ svg *:focus {
     };
 
     this._onPointerLeave = function () {
+      self._pointerNormX = 0;
+      self._pointerNormY = 0;
       if (self._isDraggingRadius) return;
       if (self._hoveredId !== null) {
         self._hoveredId = null;
@@ -6668,8 +7120,26 @@ svg *:focus {
     if (typeof ResizeObserver !== 'undefined') {
       this._ro = new ResizeObserver(this._onResize);
       this._ro.observe(this.canvas.parentElement || this.canvas);
-    } else if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    }
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
       window.addEventListener('resize', this._onResize);
+    }
+
+    this._onVisibilityChange = function () {
+      if (self._destroyed || typeof document === 'undefined') return;
+      if (document.hidden) {
+        if (self._rafId !== null && typeof cancelAnimationFrame !== 'undefined') {
+          cancelAnimationFrame(self._rafId);
+          self._rafId = null;
+        }
+        self._lastRafTs = null;
+      } else {
+        self._lastRafTs = nowMs();
+        self._ensureLoop();
+      }
+    };
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('visibilitychange', this._onVisibilityChange);
     }
   };
 
@@ -6780,14 +7250,23 @@ svg *:focus {
         return 'drag_r';
       }
     }
-    // Priority 2: Discrete hotspots
-    const order = [
-      'tension_arrows',
-      'arc_slice',
-      'radius_arrow',
-      'ring_center',
-      'ring_rim'
-    ];
+    // Priority 2: Discrete hotspots (in cross_section_3d, prioritize cutaway face 'arc_slice')
+    const order =
+      this.mode === 'cross_section_3d'
+        ? [
+            'arc_slice',
+            'tension_arrows',
+            'radius_arrow',
+            'ring_center',
+            'ring_rim'
+          ]
+        : [
+            'tension_arrows',
+            'arc_slice',
+            'radius_arrow',
+            'ring_center',
+            'ring_rim'
+          ];
     for (let i = 0; i < order.length; i++) {
       const id = order[i];
       const h = this._hotspots[id];
@@ -7080,6 +7559,20 @@ svg *:focus {
     if (this.mode !== prevMode) {
       this._snapBurstTriggered = false;
       this._trapSnapTriggered = false;
+      if (this.mode !== 'twist_sandbox') {
+        this.hideBreakReadout = false;
+      }
+      if (
+        this.mode === 'cross_section_3d' &&
+        typeof requestAnimationFrame !== 'undefined' &&
+        !prefersReducedMotion()
+      ) {
+        this._modeEnterStartTs = nowMs();
+        this._modeEnterT = 0;
+      } else {
+        this._modeEnterStartTs = 0;
+        this._modeEnterT = 1;
+      }
     }
 
     this.solution = this._solveCurrent();
@@ -7089,6 +7582,14 @@ svg *:focus {
     if (this._rafId === null) this._render();
     else this._ensureLoop();
     this._emitTelemetry();
+  };
+
+  RingCanvas.prototype.setState = function (patch) {
+    if (!patch || typeof patch !== 'object') return;
+    if (typeof patch.hideBreakReadout === 'boolean') {
+      this.hideBreakReadout = patch.hideBreakReadout;
+    }
+    if (this._rafId === null) this._render();
   };
 
   RingCanvas.prototype.setProgress = function (p) {
@@ -7313,12 +7814,23 @@ svg *:focus {
     });
   };
 
-  RingCanvas.prototype.triggerCelebration = function (kind) {
+  RingCanvas.prototype.triggerCelebration = function (kind, anchorId) {
     if (this._destroyed) return;
     const pal = PALETTES[this.theme];
     const geom = this._lastGeom || this._getLiveGeometry();
-    const cx = geom.cx;
-    const cy = geom.cy;
+    let cx = geom.cx;
+    let cy = geom.cy;
+    if (anchorId) {
+      const canonical = ANCHOR_ALIASES[anchorId] || anchorId;
+      const anchor =
+        (this.anchors && (this.anchors[anchorId] || this.anchors[canonical])) ||
+        (this._anchors && (this._anchors[anchorId] || this._anchors[canonical])) ||
+        this.getAnchorScreenPos(anchorId);
+      if (anchor && Number.isFinite(anchor.x) && Number.isFinite(anchor.y)) {
+        cx = anchor.x;
+        cy = anchor.y;
+      }
+    }
 
     if (kind === 'snap') {
       this._triggerSnapBurst(false, pal.coral);
@@ -7352,6 +7864,22 @@ svg *:focus {
         startTs: nowMs(),
         duration: 880
       };
+      const solvePalette = [pal.emerald, pal.emeraldBright, pal.cobaltBright, pal.amberBright];
+      const sparkleCount = 18;
+      for (let i = 0; i < sparkleCount; i++) {
+        const ang = (Math.PI * 2 * i) / sparkleCount + (i % 3) * 0.09;
+        const speed = 44 + (i % 5) * 18;
+        this._particles.push({
+          x: cx + Math.cos(ang) * 8,
+          y: cy + Math.sin(ang) * 8,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed,
+          r: 1.45 + (i % 3) * 0.5,
+          color: solvePalette[i % solvePalette.length],
+          life: 0,
+          maxLife: 0.62 + (i % 4) * 0.1
+        });
+      }
       this._ensureLoop();
       return;
     }
@@ -7556,8 +8084,8 @@ svg *:focus {
     if (this.mode === 'cross_section_3d') {
       const areaS = clamp(this.params.areaScale, 0.5, 2.5);
       const cRy = clamp((compact ? 38 : 54) * Math.sqrt(areaS), 30, compact ? 58 : 82);
-      const cutMidY = compact ? safe.top + 128 : Math.max(safe.top + 132, H * 0.295);
-      rimTopY = Math.min(H - safe.bottom - 20, cutMidY + cRy + (compact ? 42 : 52));
+      const cutMidY = Math.max(safe.top + 124, H * 0.262);
+      rimTopY = Math.min(H - safe.bottom - 20, cutMidY + cRy + (compact ? 36 : 44));
     }
 
     // 3. radius_mid (along the LEFT horizontal radius so it never collides with rim_right!)
@@ -7618,6 +8146,7 @@ svg *:focus {
 
   RingCanvas.prototype._maybeEmitAnchors = function (anchors) {
     this._anchors = anchors;
+    this.anchors = anchors;
     if (typeof this.callbacks.onAnchorsUpdate !== 'function') return;
 
     const prev = this._lastEmittedAnchors;
@@ -7680,6 +8209,7 @@ svg *:focus {
       if (!this._anchors || !this._anchors[canonical]) {
         const geom = this._lastGeom || this._getLiveGeometry();
         this._anchors = this._computeAnchors(geom);
+        this.anchors = this._anchors;
       }
       const a = this._anchors && this._anchors[canonical];
       if (a) {
@@ -7808,12 +8338,20 @@ svg *:focus {
     if (this._ro) {
       this._ro.disconnect();
       this._ro = null;
-    } else if (
+    }
+    if (
       typeof window !== 'undefined' &&
       typeof window.removeEventListener === 'function' &&
       this._onResize
     ) {
       window.removeEventListener('resize', this._onResize);
+    }
+    if (
+      typeof document !== 'undefined' &&
+      typeof document.removeEventListener === 'function' &&
+      this._onVisibilityChange
+    ) {
+      document.removeEventListener('visibilitychange', this._onVisibilityChange);
     }
   };
 
@@ -7837,6 +8375,12 @@ svg *:focus {
     this._cam.cy = target.cy;
     this._cam.rPx = target.rPx;
     this._camInitialized = true;
+    this._modeEnterT = 1;
+    this._modeEnterStartTs = 0;
+    if (prefersReducedMotion()) {
+      this._parallaxX = 0;
+      this._parallaxY = 0;
+    }
     this._ghostAlpha = this._ghostPreview ? 1 : 0;
     this._activeGhostKind = this._ghostPreview;
     this._dimAlpha = this._dimmed ? 1 : 0;
@@ -7849,6 +8393,7 @@ svg *:focus {
 
   RingCanvas.prototype._ensureLoop = function () {
     if (this._destroyed || this._rafId !== null) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
     if (typeof requestAnimationFrame === 'undefined') {
       this._render();
       return;
@@ -7858,6 +8403,10 @@ svg *:focus {
     const tick = function (ts) {
       self._rafId = null;
       if (self._destroyed) return;
+      if (typeof document !== 'undefined' && document.hidden) {
+        self._lastRafTs = null;
+        return;
+      }
       const now = Number.isFinite(ts) ? ts : nowMs();
       const dt = clamp((now - (self._lastRafTs || now)) / 1000, 0.001, 0.05);
       self._lastRafTs = now;
@@ -7868,7 +8417,7 @@ svg *:focus {
         self._pendingSegmentComplete = null;
         doneCb();
       }
-      if (!self._destroyed) {
+      if (!self._destroyed && !(typeof document !== 'undefined' && document.hidden)) {
         self._rafId = requestAnimationFrame(tick);
       }
     };
@@ -7876,7 +8425,30 @@ svg *:focus {
   };
 
   RingCanvas.prototype._step = function (dt, nowTs) {
-    this._ambientTime += dt;
+    const reduced = prefersReducedMotion();
+    if (!reduced) {
+      this._ambientTime += dt;
+    }
+
+    // 0. Mode entrance spring (360ms easeOutCubic for cross_section_3d cutaway settle)
+    if (this._modeEnterT < 1) {
+      if (reduced || !this._modeEnterStartTs) {
+        this._modeEnterT = 1;
+      } else {
+        const enterU = clamp((nowTs - this._modeEnterStartTs) / 360, 0, 1);
+        this._modeEnterT = easeOutCubic(enterU);
+      }
+    }
+
+    // 0b. Damped micro-parallax spring (disabled under prefers-reduced-motion)
+    if (reduced) {
+      this._parallaxX = 0;
+      this._parallaxY = 0;
+    } else {
+      const pRate = 1 - Math.exp(-dt * 7.5);
+      this._parallaxX = lerp(this._parallaxX, this._pointerNormX, pRate);
+      this._parallaxY = lerp(this._parallaxY, this._pointerNormY, pRate);
+    }
 
     // 1. Parameter glide tween
     if (this._paramTween) {
@@ -7998,7 +8570,7 @@ svg *:focus {
         : this.mode === 'slice_mass' || this.mode === 'slice_tensions' || this.mode === 'half_ring_cm'
           ? 0.45
           : Math.max(0.35, sol.params.omega * 2.1);
-    if (!prefersReducedMotion()) {
+    if (!reduced) {
       this._spinAngle += liveSpinRate * dt;
     }
 
@@ -8358,17 +8930,19 @@ svg *:focus {
     ctx.fillStyle = edgeGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // 3. Soft volumetric ambient blooms responding to ring stress state
+    // 3. Soft volumetric ambient blooms responding to ring stress state (+ subtle ±4px optical parallax)
+    const bloomOffX = this._parallaxX * 4.0;
+    const bloomOffY = this._parallaxY * 4.0;
     ctx.save();
     ctx.globalAlpha = worldVis;
     const rAura = Math.min(360, Math.max(W, H) * 0.36);
     const auraColor = thermal ? thermal.aura : pal.volumetricA;
     const gradMain = ctx.createRadialGradient(
-      geom.cx,
-      geom.cy,
+      geom.cx + bloomOffX,
+      geom.cy + bloomOffY,
       10,
-      geom.cx,
-      geom.cy,
+      geom.cx + bloomOffX,
+      geom.cy + bloomOffY,
       rAura
     );
     gradMain.addColorStop(0, auraColor);
@@ -8376,10 +8950,10 @@ svg *:focus {
     ctx.fillStyle = gradMain;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle secondary warm accent bloom at upper-right
+    // Subtle secondary warm accent bloom at upper-right (counter-parallax depth cue)
     const rB = Math.min(260, Math.max(W, H) * 0.26);
-    const bx = W * 0.74;
-    const by = H * 0.28;
+    const bx = W * 0.74 - bloomOffX * 0.85;
+    const by = H * 0.28 - bloomOffY * 0.85;
     const gradB = ctx.createRadialGradient(bx, by, 6, bx, by, rB);
     gradB.addColorStop(0, pal.volumetricB);
     gradB.addColorStop(1, toZeroAlpha(pal.volumetricB));
@@ -8402,11 +8976,13 @@ svg *:focus {
     }
     ctx.restore();
 
-    // 4. Whisper-soft stardust coordinate dots radially masked near edges
+    // 4. Whisper-soft stardust coordinate dots radially masked near edges (+ ±2.5px micro-parallax)
     const step = geom.compact ? 34 : 38;
     const rxMax = Math.max(130, W * 0.54);
     const ryMax = Math.max(120, H * 0.50);
     const dotBaseAlpha = lerp(1, 0.22, this._dimAlpha);
+    const dotShiftX = -this._parallaxX * 2.5;
+    const dotShiftY = -this._parallaxY * 2.5;
 
     ctx.save();
     ctx.fillStyle = pal.dot;
@@ -8421,20 +8997,20 @@ svg *:focus {
         if (mask <= 0.04) continue;
         ctx.globalAlpha = dotBaseAlpha * mask;
         ctx.beginPath();
-        ctx.arc(Math.round(sx), Math.round(sy), 1.05, 0, Math.PI * 2);
+        ctx.arc(sx + dotShiftX, sy + dotShiftY, 1.05, 0, Math.PI * 2);
         ctx.fill();
       }
     }
     ctx.restore();
 
-    // 5. Constellation Mode 72-star procedural starfield with ±6px pointer parallax
+    // 5. Constellation Mode 72-star procedural starfield with damped ±6px pointer parallax
     if (this._dimAlpha > 0.01) {
       ctx.save();
       const stars = this._stars;
       for (let i = 0; i < stars.length; i++) {
         const st = stars[i];
-        const px = st.nx * W - this._pointerNormX * 6 * st.depth;
-        const py = st.ny * H - this._pointerNormY * 6 * st.depth;
+        const px = st.nx * W - this._parallaxX * 6 * st.depth;
+        const py = st.ny * H - this._parallaxY * 6 * st.depth;
         const twinkle =
           0.45 + 0.55 * (0.5 + 0.5 * Math.sin(this._ambientTime * st.speed + st.phase));
         ctx.globalAlpha = this._dimAlpha * twinkle * 0.74;
@@ -9307,6 +9883,11 @@ svg *:focus {
     }
 
     // 3. True 3D Shaded Curved Metallic Tube Segment (ds = r dθ, cross-section A)
+    const prog = clamp(this.progress, 0, 1);
+    const sheenT = easeOutCubic(clamp(prog / 0.50, 0, 1));
+    const arrowDrawT = easeOutCubic(clamp((prog - 0.10) / 0.44, 0, 1));
+    const eq1BloomT = easeOutCubic(clamp((prog - 0.55) / 0.38, 0, 1));
+
     const sliceCol =
       dsStyle.focused || flashSlice > 0.1 ? pal.emeraldBright : pal.cobaltBright;
     const sliceGlow =
@@ -9338,23 +9919,40 @@ svg *:focus {
       tubeThick * 0.62,
       dsStyle.alpha
     );
-    // Crisp specular metallic crest highlight along top of curved cylinder
+    // Crisp specular metallic crest highlight smoothly drawing across curved cylinder with progress
+    const sheenStart = aLeft + 0.015;
+    const sheenEnd = lerp(aLeft + 0.055, aRight - 0.015, dsStyle.focused ? 1 : sheenT);
     this._drawRingArc(
       cx,
       cy - tubeThick * 0.22,
       rx,
       ry,
-      aLeft + 0.015,
-      aRight - 0.015,
-      this.theme === 'dark' ? 'rgba(248, 250, 252, 0.52)' : 'rgba(255, 255, 255, 0.78)',
+      sheenStart,
+      Math.max(sheenStart + 0.02, sheenEnd),
+      this.theme === 'dark' ? 'rgba(248, 250, 252, 0.54)' : 'rgba(255, 255, 255, 0.80)',
       null,
       Math.max(2.4, tubeThick * 0.24),
-      dsStyle.alpha
+      dsStyle.alpha * lerp(0.32, 1.0, dsStyle.focused ? 1 : sheenT)
     );
+    if (eq1BloomT > 0.02 && eq1BloomT < 0.98) {
+      const glistenAng = lerp(aLeft + 0.04, aRight - 0.04, eq1BloomT);
+      this._drawRingArc(
+        cx,
+        cy - tubeThick * 0.22,
+        rx,
+        ry,
+        Math.max(aLeft + 0.015, glistenAng - 0.08),
+        Math.min(aRight - 0.015, glistenAng + 0.08),
+        this.theme === 'dark' ? 'rgba(255, 255, 255, 0.82)' : 'rgba(255, 255, 255, 0.95)',
+        null,
+        Math.max(2.8, tubeThick * 0.28),
+        dsStyle.alpha * Math.sin(eq1BloomT * Math.PI) * 0.85
+      );
+    }
 
     // Animated glowing interior mass particles inside the 3D slice volume (showing dm = ρ · A · ds!)
     ctx.save();
-    ctx.globalAlpha = dsStyle.alpha * 0.85;
+    ctx.globalAlpha = dsStyle.alpha * lerp(0.36, 0.88, dsStyle.focused ? 1 : sheenT);
     const dotCount = Math.round(7 + clamp(this.params.areaScale, 1, 2.5) * 3);
     for (let i = 0; i < dotCount; i++) {
       const u = (i + 0.5) / dotCount;
@@ -9407,20 +10005,25 @@ svg *:focus {
     ctx.stroke();
     ctx.restore();
 
-    // 4. Inward centripetal acceleration / force arrow ω²r pointing straight toward center O
+    // 4. Inward centripetal acceleration / force arrow ω²r smoothly drawing in with progress
     const cArrowLen = Math.min(R * 0.42, compact ? 64 : 84);
+    const arrowLenFrac = centripStyle.focused ? 1.0 : lerp(0.32, 1.0, arrowDrawT);
+    const arrowAlpha = centripStyle.focused
+      ? centripStyle.alpha
+      : centripStyle.alpha * lerp(0.36, 1.0, arrowDrawT);
+    const liveCArrowLen = Math.max(wireW * 0.55 + 14, cArrowLen * arrowLenFrac);
     const centripCol = centripStyle.focused ? pal.emerald : pal.coral;
     const centripGlow = centripStyle.focused ? pal.emeraldGlow : pal.coralGlow;
     this._drawArrow(
       topX,
       topY + wireW * 0.55,
       topX,
-      topY + cArrowLen,
+      topY + liveCArrowLen,
       centripCol,
-      2.6 + centripStyle.widthBoost,
+      2.6 + eq1BloomT * 0.55 + centripStyle.widthBoost,
       null,
       centripGlow,
-      centripStyle.alpha
+      arrowAlpha
     );
 
     // 5. ALL static labels cleanly offset LEFT of the slice so right-anchored DOM [?] card has ZERO collision!
@@ -9469,7 +10072,8 @@ svg *:focus {
       border: centripStyle.focused ? pal.emerald : pal.coral,
       padX: 7,
       padY: 2,
-      glow: centripStyle.focused
+      glow: centripStyle.focused || eq1BloomT > 0.35,
+      alpha: centripStyle.focused ? 1 : lerp(0.45, 1.0, arrowDrawT)
     });
 
     if (circumStyle.focused) {
@@ -9511,7 +10115,9 @@ svg *:focus {
     const tanStyle = this._getVectorStyle('tan');
     const tenStyle = this._getVectorStyle('tensions');
     const flashTen = this._flashStrength('tension_arrows', nowTs);
-    const horizCancelled = this.progress >= 0.64;
+    const cancelT = easeOutCubic(clamp((this.progress - 0.54) / 0.16, 0, 1));
+    const inwardBloomT = easeOutCubic(clamp((this.progress - 0.54) / 0.24, 0, 1));
+    const horizCancelled = cancelT >= 0.5;
 
     // Hotspots
     this._hotspots.arc_slice = { type: 'circle', x: topX, y: topY, r: 30 };
@@ -9612,9 +10218,9 @@ svg *:focus {
     ctx.stroke();
     ctx.restore();
 
-    // 4. Opposing Horizontal Components: T cos(dθ/2)
+    // 4. Opposing Horizontal Components: T cos(dθ/2) with smooth cancelT fade + progressive strike-through
     const cosCol = cosStyle.focused ? pal.emeraldBright : pal.emerald;
-    const cosAlpha = horizCancelled && !cosStyle.focused ? 0.48 : cosStyle.alpha;
+    const cosAlpha = cosStyle.focused ? cosStyle.alpha : lerp(cosStyle.alpha, 0.38, cancelT);
     this._drawArrow(
       lx,
       ly,
@@ -9638,18 +10244,24 @@ svg *:focus {
       cosAlpha
     );
 
-    // Subtle crisp cross-out slash marks when horizontal cancellation is solved
-    if (horizCancelled) {
+    // Progressive crisp coral strike-through slash marks as horizontal cancellation sweeps in
+    if (cancelT > 0.01) {
       ctx.save();
+      ctx.globalAlpha *= cancelT;
       ctx.strokeStyle = pal.coral;
-      ctx.lineWidth = 2.0;
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = 'round';
       const mxL = lx - dxT * 0.55;
       const mxR = rxx + dxT * 0.55;
+      const sx1 = -6;
+      const sy1 = -7;
+      const sx2 = lerp(-6, 6, cancelT);
+      const sy2 = lerp(-7, 7, cancelT);
       ctx.beginPath();
-      ctx.moveTo(mxL - 6, ly - 7);
-      ctx.lineTo(mxL + 6, ly + 7);
-      ctx.moveTo(mxR - 6, ryy - 7);
-      ctx.lineTo(mxR + 6, ryy + 7);
+      ctx.moveTo(mxL + sx1, ly + sy1);
+      ctx.lineTo(mxL + sx2, ly + sy2);
+      ctx.moveTo(mxR + sx1, ryy + sy1);
+      ctx.lineTo(mxR + sx2, ryy + sy2);
       ctx.stroke();
       ctx.restore();
     }
@@ -9657,6 +10269,9 @@ svg *:focus {
     // 5. Downward Radial Components at cut ends: T sin(dθ/2) + Combined Center F_in = 2T sin(dθ/2)
     const sinCol = sinStyle.focused ? pal.emeraldBright : pal.cobaltBright;
     const sinGlow = sinStyle.focused ? pal.emeraldGlow : pal.cobaltGlow;
+    const sideSinAlpha = sinStyle.focused
+      ? sinStyle.alpha
+      : sinStyle.alpha * lerp(0.76, 1.0, inwardBloomT);
     this._drawArrow(
       lx - dxT,
       ly,
@@ -9666,7 +10281,7 @@ svg *:focus {
       2.2 + sinStyle.widthBoost,
       [4, 3],
       sinStyle.focused ? sinGlow : null,
-      sinStyle.alpha
+      sideSinAlpha
     );
     this._drawArrow(
       rxx + dxT,
@@ -9677,21 +10292,40 @@ svg *:focus {
       2.2 + sinStyle.widthBoost,
       [4, 3],
       sinStyle.focused ? sinGlow : null,
-      sinStyle.alpha
+      sideSinAlpha
     );
 
-    // Combined central inward net force arrow F_in = 2T sin(dθ/2)
+    // Combined central inward net force arrow F_in = 2T sin(dθ/2) blooming smoothly as horizontal cancels
     const netLen = Math.min(R * 0.44, Math.max(dyT * 2.05, compact ? 64 : 84));
+    const netLenFrac = sinStyle.focused ? 1.0 : lerp(0.70, 1.0, inwardBloomT);
+    const liveNetLen = Math.max(wireW * 0.55 + 18, netLen * netLenFrac);
+    const netAlpha = sinStyle.focused
+      ? sinStyle.alpha
+      : sinStyle.alpha * lerp(0.62, 1.0, inwardBloomT);
+    if (inwardBloomT > 0.04 || sinStyle.focused) {
+      const auraStrength = sinStyle.focused ? 1 : inwardBloomT;
+      const tipY = topY + liveNetLen * 0.65;
+      const bloomGrad = ctx.createRadialGradient(topX, tipY, 2, topX, tipY, 34);
+      bloomGrad.addColorStop(0, pal.emeraldFill);
+      bloomGrad.addColorStop(1, toZeroAlpha(pal.emeraldFill));
+      ctx.save();
+      ctx.globalAlpha = auraStrength * 0.72 * sinStyle.alpha;
+      ctx.fillStyle = bloomGrad;
+      ctx.beginPath();
+      ctx.arc(topX, tipY, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
     this._drawArrow(
       topX,
       topY + wireW * 0.55,
       topX,
-      topY + netLen,
+      topY + liveNetLen,
       sinStyle.focused ? pal.emeraldBright : pal.emerald,
-      3.1 + sinStyle.widthBoost,
+      lerp(2.5, 3.25, sinStyle.focused ? 1 : inwardBloomT) + sinStyle.widthBoost,
       null,
       pal.emeraldGlow,
-      sinStyle.alpha
+      netAlpha
     );
 
     // 6. Both Bold Tangent Tension Arrows T (solar amber)
@@ -9765,7 +10399,8 @@ svg *:focus {
         border: cosStyle.focused ? pal.emerald : pal.pillBorder,
         padX: 7,
         padY: 2,
-        glow: cosStyle.focused
+        glow: cosStyle.focused,
+        alpha: cosStyle.focused ? 1 : lerp(1, 0.68, cancelT)
       }
     );
 
@@ -9989,17 +10624,21 @@ svg *:focus {
     // 4. Crisp bottom Tachometer & Invariant Rim Speed Rail
     const areaNote =
       this.params.areaScale > 1.15 ? ' · A=' + fmtNum(this.params.areaScale, 1) + '×' : '';
-    const leftLbl = compact
-      ? 'Break ω=' + fmtNum(sol.omegaMax, 2) + ' rad/s'
-      : 'Break ω = ' + fmtNum(sol.omegaMax, 2) + ' rad/s (r=' + fmtNum(this.params.r, 2) + 'm' + areaNote + ')';
-    const rightLbl = 'Rim v = ω·r = ' + fmtNum(sol.vMax, 2) + ' m/s';
+    const leftLbl = this.hideBreakReadout
+      ? (compact ? 'Break ω = ? rad/s' : 'Break ω = ? rad/s (make your call!)')
+      : compact
+        ? 'Break ω=' + fmtNum(sol.omegaMax, 2) + ' rad/s'
+        : 'Break ω = ' + fmtNum(sol.omegaMax, 2) + ' rad/s (r=' + fmtNum(this.params.r, 2) + 'm' + areaNote + ')';
+    const rightLbl = this.hideBreakReadout
+      ? 'A = ' + fmtNum(this.params.areaScale, 1) + '× · r = ' + fmtNum(this.params.r, 1) + 'm'
+      : 'Rim v = ω·r = ' + fmtNum(sol.vMax, 2) + ' m/s';
     this._drawBottomMeterRail(
       geom,
       leftLbl,
       rightLbl,
       clamp(sol.stressRatio, 0, 1),
-      pal.emerald,
-      [{ frac: 1.0, color: pal.emerald }]
+      this.hideBreakReadout ? pal.amber : pal.emerald,
+      [{ frac: 1.0, color: this.hideBreakReadout ? pal.amber : pal.emerald }]
     );
   };
 
@@ -10171,31 +10810,57 @@ svg *:focus {
     const isDark = this.theme !== 'light';
     const { cx, cy, W, H, safe, compact } = geom;
 
+    const enterT = clamp(this._modeEnterT, 0, 1);
+    const enterScale = lerp(0.84, 1.0, enterT);
+    const enterOffsetY = lerp(16, 0, enterT);
+    const enterAlpha = clamp(enterT * 1.25, 0, 1);
+
     const openFrac = clamp(0.28 + 0.72 * easeOutCubic(clamp(this.progress, 0, 1)), 0.25, 1.0);
     const areaScale = clamp(this.params.areaScale, 0.5, 2.5);
     const radiusScale = Math.sqrt(areaScale);
+    const extraAlpha = clamp((areaScale - 1.1) / 0.6, 0, 1);
 
     const cylRy = clamp((compact ? 38 : 54) * radiusScale, 30, compact ? 58 : 82);
     const cylRx = cylRy * 0.42;
     const halfLen = clamp(compact ? 74 : 138, 66, 162);
     const splitGap = (compact ? 46 : 82) * openFrac;
-    const midY = compact ? safe.top + 128 : Math.max(safe.top + 132, H * 0.295);
+    const midY = Math.max(safe.top + 124, H * 0.262);
 
     const leftFaceX = cx - splitGap * 0.5;
     const rightFaceX = cx + splitGap * 0.5;
     const leftOuterX = leftFaceX - halfLen;
     const rightOuterX = rightFaceX + halfLen;
 
-    this._hotspots.arc_slice = { type: 'circle', x: leftFaceX, y: midY, r: cylRy * 0.9 };
-    this._hotspots.tension_arrows = { type: 'segment', x1: leftFaceX, y1: midY, x2: rightFaceX, y2: midY, tol: cylRy * 0.7 };
+    // Clean, non-overlapping cutaway face hit region (arc_slice prioritized in _hitTest)
+    this._hotspots.arc_slice = {
+      type: 'circle',
+      x: leftFaceX,
+      y: midY,
+      r: Math.max(36, cylRy * 1.02)
+    };
+    if (rightFaceX - leftFaceX > cylRx * 1.6) {
+      this._hotspots.tension_arrows = {
+        type: 'segment',
+        x1: leftFaceX + cylRx * 0.85,
+        y1: midY,
+        x2: rightFaceX - cylRx * 0.85,
+        y2: midY,
+        tol: Math.max(20, cylRy * 0.55)
+      };
+    }
 
-    // 1. Mini 3D Ring Context Inset (top-left of safe arena) with zoom leader rays to the 3D cut wire
+    const faceHover = this._hoverSprings.arc_slice || 0;
+    const faceFlash = this._flashStrength('arc_slice', nowTs);
+    const stressClamp = clamp(sol.stressRatio, 0, 1);
+
+    // 1. Mini 3D Ring Context Inset (top-left of safe arena) with live spinning luminous bead + zoom rays
     if (!compact) {
       const insetX = safe.left + 84;
-      const insetY = safe.top + 54;
+      const insetY = safe.top + 44;
       const insetRx = 50;
       const insetRy = 19;
       ctx.save();
+      ctx.globalAlpha *= enterAlpha;
       ctx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(37, 99, 235, 0.14)';
       ctx.lineWidth = 1.2;
       ctx.setLineDash([4, 4]);
@@ -10207,12 +10872,47 @@ svg *:focus {
       ctx.stroke();
       ctx.setLineDash([]);
 
+      // Mini ring ellipse
       ctx.beginPath();
       ctx.ellipse(insetX, insetY, insetRx, insetRy, 0, 0, Math.PI * 2);
       ctx.strokeStyle = pal.cobalt;
       ctx.lineWidth = 3.0;
       ctx.stroke();
 
+      // Live spinning luminous bead + subtle motion trail orbiting the 100× mini-ring
+      const beadAng = this._spinAngle;
+      ctx.beginPath();
+      ctx.ellipse(insetX, insetY, insetRx, insetRy, 0, beadAng - 0.55, beadAng);
+      ctx.strokeStyle = pal.cobaltBright;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      for (let b = 1; b <= 2; b++) {
+        const subAng = beadAng + (Math.PI * 2 * b) / 3;
+        const sx = insetX + Math.cos(subAng) * insetRx;
+        const sy = insetY + Math.sin(subAng) * insetRy;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = pal.cobaltBright;
+        ctx.fill();
+      }
+
+      const heroX = insetX + Math.cos(beadAng) * insetRx;
+      const heroY = insetY + Math.sin(beadAng) * insetRy;
+      const heroGlow = ctx.createRadialGradient(heroX, heroY, 0.5, heroX, heroY, 9);
+      heroGlow.addColorStop(0, pal.amberGlow);
+      heroGlow.addColorStop(1, toZeroAlpha(pal.amberGlow));
+      ctx.fillStyle = heroGlow;
+      ctx.beginPath();
+      ctx.arc(heroX, heroY, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(heroX, heroY, 3.0, 0, Math.PI * 2);
+      ctx.fillStyle = isDark ? '#FEF3C7' : pal.amberBright;
+      ctx.fill();
+
+      // Amber optical zoom loupe circle on top rim
       ctx.beginPath();
       ctx.arc(insetX + 12, insetY - insetRy, 7, 0, Math.PI * 2);
       ctx.fillStyle = pal.amberFill;
@@ -10222,25 +10922,34 @@ svg *:focus {
       ctx.stroke();
 
       ctx.font = FONT_UI_SM;
-      ctx.fillStyle = pal.inkMuted;
+      ctx.fillStyle = pal.muted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       ctx.fillText('100× Zoom Into Wire', insetX, insetY + insetRy + 8);
       ctx.restore();
     }
 
+    // Smooth mode entrance transform for 3D cutaway barrels, faces, fibers & macro arrows
+    ctx.save();
+    ctx.globalAlpha *= enterAlpha;
+    ctx.translate(cx, midY + enterOffsetY);
+    ctx.scale(enterScale, enterScale);
+    ctx.translate(-cx, -midY);
+
+    const specShift = clamp(this._parallaxY * 0.06, -0.06, 0.06);
+
     const drawCylinderHalf = (xStart, xEnd, isLeft) => {
       const grad = ctx.createLinearGradient(0, midY - cylRy, 0, midY + cylRy);
       if (isDark) {
         grad.addColorStop(0.0, '#1E3A5F');
-        grad.addColorStop(0.24, '#38BDF8');
-        grad.addColorStop(0.42, '#7DD3FC');
+        grad.addColorStop(clamp(0.24 + specShift * 0.6, 0.14, 0.34), '#38BDF8');
+        grad.addColorStop(clamp(0.42 + specShift, 0.32, 0.52), '#7DD3FC');
         grad.addColorStop(0.68, '#0E4F7E');
         grad.addColorStop(1.0, '#091B30');
       } else {
         grad.addColorStop(0.0, '#1D4ED8');
-        grad.addColorStop(0.24, '#60A5FA');
-        grad.addColorStop(0.42, '#BFDBFE');
+        grad.addColorStop(clamp(0.24 + specShift * 0.6, 0.14, 0.34), '#60A5FA');
+        grad.addColorStop(clamp(0.42 + specShift, 0.32, 0.52), '#BFDBFE');
         grad.addColorStop(0.72, '#2563EB');
         grad.addColorStop(1.0, '#1E3A8A');
       }
@@ -10260,49 +10969,141 @@ svg *:focus {
       }
       ctx.fillStyle = grad;
       ctx.fill();
+
+      // Clip to barrel interior and render ordered 3D crystalline atomic lattice (bonds tighten under tension!)
+      ctx.save();
+      ctx.clip();
+      const cols = compact ? 4 : 6;
+      const rowNorms = [-0.70, -0.35, 0, 0.35, 0.70];
+      const innerStart = isLeft ? xStart + cylRx * 0.35 : xStart + cylRx * 0.65;
+      const innerEnd = isLeft ? xEnd - cylRx * 0.65 : xEnd - cylRx * 0.35;
+      const barrelSpan = innerEnd - innerStart;
+      const barrelMidX = (innerStart + innerEnd) * 0.5;
+      const strain = 1 + stressClamp * 0.055;
+      const grid = [];
+
+      for (let r = 0; r < rowNorms.length; r++) {
+        const rn = rowNorms[r];
+        const isOuterRow = Math.abs(rn) > 0.5;
+        const rowVis = isOuterRow ? lerp(0.24, 1.0, extraAlpha) : 1.0;
+        const depth = Math.sqrt(Math.max(0.14, 1 - rn * rn));
+        const rowY = midY + rn * cylRy * 0.84;
+        const rowNodes = [];
+        for (let c = 0; c < cols; c++) {
+          const u = cols > 1 ? c / (cols - 1) : 0.5;
+          const baseX = innerStart + u * barrelSpan;
+          const strainedX = barrelMidX + (baseX - barrelMidX) * strain;
+          const microVib =
+            Math.sin(this._ambientTime * lerp(2.2, 4.4, stressClamp) + c * 0.85 + r * 1.1) *
+            (0.45 + stressClamp * 0.55);
+          // Slight cylindrical stagger on alternating rows (crystalline BCC look)
+          const stagger = (r % 2 === 1 ? 0.5 / Math.max(1, cols - 1) : 0) * barrelSpan * 0.45;
+          rowNodes.push({
+            x: strainedX + stagger + microVib,
+            y: rowY,
+            depth,
+            vis: rowVis
+          });
+        }
+        grid.push(rowNodes);
+      }
+
+      // Crystalline interatomic bonds (horizontal + subtle diagonal struts)
+      ctx.lineWidth = 0.9;
+      for (let r = 0; r < grid.length; r++) {
+        const rowNodes = grid[r];
+        for (let c = 0; c < rowNodes.length; c++) {
+          const n = rowNodes[c];
+          const bondAlpha = n.vis * n.depth * (isDark ? 0.24 : 0.22);
+          ctx.strokeStyle = isDark
+            ? 'rgba(224, 242, 254, ' + bondAlpha.toFixed(3) + ')'
+            : 'rgba(255, 255, 255, ' + (bondAlpha * 1.35).toFixed(3) + ')';
+          if (c + 1 < rowNodes.length) {
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(rowNodes[c + 1].x, rowNodes[c + 1].y);
+            ctx.stroke();
+          }
+          if (r + 1 < grid.length) {
+            const below = grid[r + 1][c];
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(below.x, below.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Depth-shaded 3D crystalline atomic nodes
+      for (let r = 0; r < grid.length; r++) {
+        const rowNodes = grid[r];
+        for (let c = 0; c < rowNodes.length; c++) {
+          const n = rowNodes[c];
+          const nodeR = lerp(1.3, 2.35, n.depth);
+          const alpha = n.vis * lerp(0.28, 0.78, n.depth);
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, nodeR, 0, Math.PI * 2);
+          ctx.fillStyle = isDark
+            ? 'rgba(224, 242, 254, ' + alpha.toFixed(3) + ')'
+            : 'rgba(255, 255, 255, ' + clamp(alpha * 1.15, 0, 0.92).toFixed(3) + ')';
+          ctx.fill();
+          if (n.depth > 0.72) {
+            ctx.beginPath();
+            ctx.arc(n.x - 0.5, n.y - 0.5, nodeR * 0.42, 0, Math.PI * 2);
+            ctx.fillStyle = isDark
+              ? 'rgba(255, 255, 255, ' + (n.vis * 0.85).toFixed(3) + ')'
+              : 'rgba(255, 255, 255, ' + (n.vis * 0.95).toFixed(3) + ')';
+            ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+
       ctx.strokeStyle = isDark ? 'rgba(125, 211, 252, 0.52)' : 'rgba(30, 64, 175, 0.45)';
       ctx.lineWidth = 1.6;
       ctx.stroke();
-
-      const massDots = Math.round(6 * areaScale);
-      ctx.fillStyle = isDark ? 'rgba(224, 242, 254, 0.44)' : 'rgba(255, 255, 255, 0.58)';
-      for (let i = 0; i < massDots; i++) {
-        const fx = lerp(xStart, xEnd, ((i * 0.37) % 0.72) + 0.14);
-        const fy = midY + Math.sin(i * 2.3 + this._ambientTime * 1.4) * (cylRy * 0.62);
-        ctx.beginPath();
-        ctx.arc(fx, fy, 2.0, 0, Math.PI * 2);
-        ctx.fill();
-      }
       ctx.restore();
     };
 
-    // 2. Left Half + Exposed Circular Cross-Section Face A
+    // 2. Left Half + Exposed Circular Cross-Section Face A (with subtle specular parallax & hover feedback)
     drawCylinderHalf(leftOuterX, leftFaceX, true);
 
     ctx.save();
+    const faceLightX = leftFaceX - cylRx * 0.25 + this._parallaxX * 3.5;
+    const faceLightY = midY - cylRy * 0.28 + this._parallaxY * 4.0;
     const faceGrad = ctx.createRadialGradient(
-      leftFaceX - cylRx * 0.25,
-      midY - cylRy * 0.28,
+      faceLightX,
+      faceLightY,
       2,
       leftFaceX,
       midY,
       cylRy
     );
     if (isDark) {
-      faceGrad.addColorStop(0, 'rgba(253, 230, 138, 0.54)');
-      faceGrad.addColorStop(0.55, 'rgba(251, 191, 36, 0.24)');
-      faceGrad.addColorStop(1, 'rgba(217, 119, 6, 0.44)');
+      faceGrad.addColorStop(0, 'rgba(253, 230, 138, 0.58)');
+      faceGrad.addColorStop(0.55, 'rgba(251, 191, 36, 0.26)');
+      faceGrad.addColorStop(1, 'rgba(217, 119, 6, 0.46)');
     } else {
-      faceGrad.addColorStop(0, 'rgba(254, 215, 170, 0.88)');
-      faceGrad.addColorStop(0.55, 'rgba(251, 146, 60, 0.44)');
-      faceGrad.addColorStop(1, 'rgba(234, 88, 12, 0.54)');
+      faceGrad.addColorStop(0, 'rgba(254, 215, 170, 0.90)');
+      faceGrad.addColorStop(0.55, 'rgba(251, 146, 60, 0.46)');
+      faceGrad.addColorStop(1, 'rgba(234, 88, 12, 0.56)');
+    }
+    if (faceHover > 0.02 || faceFlash > 0.05) {
+      ctx.save();
+      ctx.strokeStyle = faceFlash > 0.05 ? pal.emeraldGlow : pal.amberGlow;
+      ctx.lineWidth = 7 + Math.max(faceHover, faceFlash) * 4;
+      ctx.globalAlpha = Math.max(faceHover * 0.65, faceFlash * 0.85);
+      ctx.beginPath();
+      ctx.ellipse(leftFaceX, midY, cylRx + 2, cylRy + 2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
     ctx.beginPath();
     ctx.ellipse(leftFaceX, midY, cylRx, cylRy, 0, 0, Math.PI * 2);
     ctx.fillStyle = faceGrad;
     ctx.fill();
-    ctx.strokeStyle = pal.amberBright;
-    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = faceFlash > 0.1 ? pal.emeraldBright : pal.amberBright;
+    ctx.lineWidth = 2.4 + faceHover * 0.8;
     ctx.stroke();
 
     ctx.strokeStyle = isDark ? 'rgba(253, 230, 138, 0.35)' : 'rgba(154, 52, 18, 0.28)';
@@ -10326,40 +11127,80 @@ svg *:focus {
     ctx.stroke();
     ctx.restore();
 
-    // 4. Distributed Internal Tension Fibers Across Cut Face Area A (7 at 1x -> 13 at 2x!)
-    const fiberCoords = areaScale >= 1.5
-      ? [
-          [0, 0],
-          [0, -0.72], [0, 0.72], [0, -0.36], [0, 0.36],
-          [-0.48, -0.45], [-0.48, 0.45], [0.48, -0.45], [0.48, 0.45],
-          [-0.65, 0], [0.65, 0], [-0.3, -0.76], [0.3, 0.76]
-        ]
-      : [
-          [0, 0],
-          [0, -0.62], [0, 0.62],
-          [-0.46, -0.34], [-0.46, 0.34],
-          [0.46, -0.34], [0.46, 0.34]
-        ];
-    const pulseShift = Math.sin(this._ambientTime * 3.8) * 2.8;
+    // 4. Distributed Internal Tension Fibers Across Cut Face Area A (7 base + 6 smooth extraAlpha cross-fade -> 13 at 2×!)
+    const baseFibers = [
+      [0, 0],
+      [0, -0.62], [0, 0.62],
+      [-0.46, -0.34], [-0.46, 0.34],
+      [0.46, -0.34], [0.46, 0.34]
+    ];
+    const extraFibers = [
+      [0, -0.31], [0, 0.31],
+      [-0.64, 0], [0.64, 0],
+      [-0.30, -0.74], [0.30, 0.74]
+    ];
+
+    const pulseSpeed = lerp(2.8, 5.2, stressClamp);
+    const beadSpeed = lerp(0.58, 1.32, stressClamp);
     const fiberCol = sol.stressRatio >= 0.85 ? pal.coral : pal.amberBright;
     const fiberGlow = sol.stressRatio >= 0.85 ? pal.coralGlow : pal.amberGlow;
+    const fiberWidth = lerp(2.1, 1.85, extraAlpha);
 
-    for (let i = 0; i < fiberCoords.length; i++) {
-      const [nx, ny] = fiberCoords[i];
+    const drawTensionFiber = (nx, ny, idx, alphaScale) => {
+      if (alphaScale <= 0.01) return;
       const fx1 = leftFaceX + nx * cylRx;
       const fy = midY + ny * cylRy;
       const fx2 = rightFaceX + nx * cylRx;
+      const phase = idx * 0.73;
+      const fPulse = Math.sin(this._ambientTime * pulseSpeed + phase) * 2.2;
+      const arrowStartX = fx1 + 2;
+      const arrowEndX = fx2 - 3 + fPulse * 0.4;
+
       this._drawArrow(
-        fx1 + 2,
+        arrowStartX,
         fy,
-        fx2 - 3 + pulseShift * 0.4,
+        arrowEndX,
         fy,
         fiberCol,
-        areaScale >= 1.5 ? 1.85 : 2.1,
+        fiberWidth,
         null,
-        i === 0 ? fiberGlow : null,
-        0.92
+        idx === 0 ? fiberGlow : null,
+        0.92 * alphaScale
       );
+
+      // Subtle traveling glowing stress bead pulsing across the split gap along each fiber
+      if (arrowEndX - arrowStartX > 14) {
+        const travelU = ((this._ambientTime * beadSpeed + idx * 0.19) % 1 + 1) % 1;
+        const beadEnv = Math.sin(travelU * Math.PI);
+        if (beadEnv > 0.06) {
+          const bx = lerp(arrowStartX + 3, arrowEndX - 6, travelU);
+          const beadAlpha = beadEnv * alphaScale;
+          ctx.save();
+          ctx.globalAlpha *= beadAlpha;
+          const bGlow = ctx.createRadialGradient(bx, fy, 0.5, bx, fy, 6.5);
+          bGlow.addColorStop(0, fiberGlow);
+          bGlow.addColorStop(1, toZeroAlpha(fiberGlow));
+          ctx.fillStyle = bGlow;
+          ctx.beginPath();
+          ctx.arc(bx, fy, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(bx, fy, 2.0, 0, Math.PI * 2);
+          ctx.fillStyle = isDark ? '#FEF3C7' : fiberCol;
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+    };
+
+    for (let i = 0; i < baseFibers.length; i++) {
+      drawTensionFiber(baseFibers[i][0], baseFibers[i][1], i, 1.0);
+    }
+    if (extraAlpha > 0.01) {
+      for (let i = 0; i < extraFibers.length; i++) {
+        drawTensionFiber(extraFibers[i][0], extraFibers[i][1], baseFibers.length + i, extraAlpha);
+      }
     }
 
     // 5. Outward Macro Tension Pull Arrows T at Both Ends
@@ -10367,7 +11208,9 @@ svg *:focus {
     this._drawArrow(leftOuterX - cylRx - 4, midY, leftOuterX - cylRx - macroLen, midY, pal.amber, 3.0, null, pal.amberGlow, 0.95);
     this._drawArrow(rightOuterX + cylRx + 4, midY, rightOuterX + cylRx + macroLen, midY, pal.amber, 3.0, null, pal.amberGlow, 0.95);
 
-    // 6. Clean Pedagogical Pills
+    ctx.restore();
+
+    // 6. Clean Pedagogical Pills (screen-space collision-free placement + smooth entrance alpha)
     this._drawPill(
       areaScale >= 1.5 ? 'Area = 2A (2× internal fibers!)' : 'Cross-section Area A',
       leftFaceX,
@@ -10379,14 +11222,15 @@ svg *:focus {
         border: pal.amber,
         padX: 9,
         padY: 3,
-        glow: true
+        glow: true,
+        alpha: enterAlpha
       }
     );
 
     this._drawPill(
       'Stress σ = T / A (pull per unit area)',
       cx,
-      midY + cylRy + (compact ? 26 : 34),
+      midY + cylRy + (compact ? 20 : 24),
       {
         align: 'center',
         font: FONT_MATH,
@@ -10394,7 +11238,8 @@ svg *:focus {
         border: pal.emerald,
         padX: 11,
         padY: 4,
-        glow: true
+        glow: true,
+        alpha: enterAlpha
       }
     );
 
@@ -10404,7 +11249,8 @@ svg *:focus {
       color: pal.amber,
       border: pal.amber,
       padX: 7,
-      padY: 2
+      padY: 2,
+      alpha: enterAlpha
     });
     this._drawPill('T', rightOuterX + cylRx + macroLen * 0.55, midY - 22, {
       align: 'center',
@@ -10412,7 +11258,8 @@ svg *:focus {
       color: pal.amber,
       border: pal.amber,
       padX: 7,
-      padY: 2
+      padY: 2,
+      alpha: enterAlpha
     });
   };
 
@@ -13536,7 +14383,7 @@ svg *:focus {
     det_1_given_numbers: 'With σ/ρ = 4 and r = 1 m, breaking speed is 2 rad/s.',
 
     // Stage 2 (8)
-    stage_2: 'Three models glow on the ring — tap one to race it live!',
+    stage_2: 'Test a shortcut to watch it snap early, or zoom into tiny slice dθ!',
     trap_whole_ring: 'Whole-ring trap snaps at 0.80 rad/s while real ring reaches 2.00!',
     trap_half_ring: 'One-tension trap snaps at 1.41 rad/s — it missed the second cut!',
     det_2_eli12_guess: 'Make two mental cuts to reveal internal tension hidden inside the loop.',
@@ -13557,8 +14404,8 @@ svg *:focus {
     det_3_centrifugal: 'Inward centripetal and outward centrifugal views give the exact same equation.',
 
     // Stage 4 (9)
-    stage_4: 'Internal fibers emerge across both 3D cut faces — check sideways pulls!',
-    stage_4_inward: 'Pick the inward component of 2T to unlock Equation ②: T dθ!',
+    stage_4: 'Both 3D cut faces tug along the rim — check their sideways pulls!',
+    stage_4_inward: 'Pick the inward trig piece of 2T to unlock Equation ②: T dθ!',
     det_4_eli12_sin: 'Like a slingshot, sideways pulls tie while downward pulls team up.',
     det_4_why_half_angle: 'Symmetry splits total slice angle dθ into dθ/2 on each side.',
     det_4_tangent_angle: 'Rotating the 90° radius-tangent corner by dθ/2 tilts each arrow dθ/2.',
@@ -14019,7 +14866,7 @@ svg *:focus {
       anchor: 'inward_net',
       align: 'below',
       tone: 'b',
-      question: 'Fibers emerging from BOTH 3D cut faces pull tangentially. Do their left & right sideways pulls cancel?',
+      question: 'Both 3D cut faces pull along the rim. Do their left & right tugs cancel out?',
       options: [
         {
           id: 'yes',
@@ -14045,7 +14892,7 @@ svg *:focus {
       anchor: 'inward_net',
       align: 'below',
       tone: 'b',
-      prompt: 'Which component of both cut-face tensions T teams up straight toward the center?',
+      prompt: 'Which trig piece of both tensions T pulls straight toward the center?',
       equationPrefixHtml: `${hlB(F_IN)} ${m('= 2T ·')}`,
       equationPrefixText: 'F(in) = 2T ·',
       blankPlaceholder: '?',
@@ -14412,6 +15259,8 @@ svg *:focus {
 
       // Layer 0: Traditional Classic Exam Entry View & Mode Toggle
       classicView: document.getElementById('classic-view'),
+      classicCard: document.querySelector('.classic-card'),
+      classicFigureBtn: document.getElementById('classic-figure-btn'),
       btnModeClassicTab: document.getElementById('btn-mode-classic-tab'),
       btnModeInteractive: document.getElementById('btn-mode-interactive'),
       btnModeClassic: document.getElementById('btn-mode-classic'),
@@ -14421,8 +15270,10 @@ svg *:focus {
       classicFeedbackBar: document.getElementById('classic-feedback-bar'),
       classicFeedbackText: document.getElementById('classic-feedback-text'),
       btnClassicLaunch: document.getElementById('btn-classic-launch'),
+      metaThemeColor: document.getElementById('meta-theme-color'),
 
       // Layer 2: Whisper Top Bar
+      whisperBar: document.querySelector('.whisper-bar'),
       btnStepPicker: document.getElementById('btn-step-picker'),
       miniProgressFill: document.getElementById('mini-progress-fill'),
       stepPillLabel: document.getElementById('step-pill-label'),
@@ -14431,6 +15282,7 @@ svg *:focus {
       notesCount: document.getElementById('notes-count'),
       btnMap: document.getElementById('btn-map'),
       btnLab: document.getElementById('btn-lab'),
+      btnSoundToggle: document.getElementById('btn-sound-toggle'),
       btnThemeToggle: document.getElementById('btn-theme-toggle'),
       themeIconSvg: document.getElementById('theme-icon-svg'),
       btnReset: document.getElementById('btn-reset'),
@@ -14445,6 +15297,7 @@ svg *:focus {
       sceneOverlay: document.getElementById('scene-overlay'),
 
       // Layer 5: Whisper Bottom Cinema Strip
+      captionBar: document.querySelector('.caption-bar'),
       btnReplay: document.getElementById('btn-replay'),
       btnPlay: document.getElementById('btn-play'),
       orbTrack: document.getElementById('orb-track'),
@@ -14452,6 +15305,7 @@ svg *:focus {
       orbTime: document.getElementById('orb-time'),
       potatoSpeech: document.getElementById('potato-speech'),
       cinemaCaption: document.getElementById('cinema-caption'),
+      potatoSrLive: document.getElementById('potato-sr-live'),
       btnAskTrigger: document.getElementById('btn-ask-trigger'),
       askTriggerLabel: document.getElementById('ask-trigger-label'),
       askBadge: document.getElementById('ask-badge'),
@@ -14507,8 +15361,175 @@ svg *:focus {
     };
 
     // -----------------------------------------------------------------------
-    // 2. Application State & Ring Lab Presets
+    // 2. Application State, Safe Storage, Micro-Foley Audio & Ring Lab Presets
     // -----------------------------------------------------------------------
+    const STORAGE_KEYS = {
+      theme: 'ring_cinema_theme',
+      muted: 'ring_cinema_muted'
+    };
+
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage ? window.localStorage.getItem(key) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function safeStorageSet(key, val) {
+      try {
+        if (window.localStorage) window.localStorage.setItem(key, String(val));
+      } catch (_) {
+        // Ignore storage errors in sandboxed iframes or file://
+      }
+    }
+
+    function setInert(node, isInert) {
+      if (!node) return;
+      if ('inert' in node) {
+        node.inert = Boolean(isInert);
+      } else if (isInert) {
+        node.setAttribute('inert', '');
+      } else {
+        node.removeAttribute('inert');
+      }
+    }
+
+    // Zero-dependency procedural Web Audio micro-foley (lazily unlocked, muteable)
+    const SoundEngine = (function () {
+      let ctx = null;
+      let muted = safeStorageGet(STORAGE_KEYS.muted) === '1';
+
+      function getCtx() {
+        if (muted) return null;
+        try {
+          if (!ctx) {
+            const Ctor = window.AudioContext || window.webkitAudioContext;
+            if (!Ctor) return null;
+            ctx = new Ctor();
+          }
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function syncButton() {
+        if (!el.btnSoundToggle) return;
+        el.btnSoundToggle.classList.toggle('is-muted', muted);
+        el.btnSoundToggle.setAttribute('aria-pressed', muted ? 'false' : 'true');
+        el.btnSoundToggle.setAttribute(
+          'aria-label',
+          muted ? 'Unmute sound effects' : 'Mute sound effects'
+        );
+        el.btnSoundToggle.title = muted ? 'Unmute sound effects (S)' : 'Sound effects (S)';
+      }
+
+      function unlock() {
+        if (!muted) getCtx();
+      }
+
+      function setMuted(nextMuted, announce) {
+        muted = Boolean(nextMuted);
+        safeStorageSet(STORAGE_KEYS.muted, muted ? '1' : '0');
+        syncButton();
+        if (!muted) {
+          getCtx();
+          tick();
+        }
+        if (announce) {
+          showToast(muted ? 'Sound effects muted' : 'Sound effects on', 'info');
+        }
+      }
+
+      function toggle() {
+        setMuted(!muted, true);
+      }
+
+      function tone(freq, durSec, gainVal, type, startOffset, endFreq) {
+        const c = getCtx();
+        if (!c) return;
+        try {
+          const t0 = c.currentTime + (startOffset || 0);
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, t0);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + durSec);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(gainVal, t0 + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + durSec);
+          osc.connect(g);
+          g.connect(c.destination);
+          osc.start(t0);
+          osc.stop(t0 + durSec + 0.01);
+        } catch (_) {
+          // Audio playback blocked or unavailable
+        }
+      }
+
+      function tick() {
+        tone(880, 0.026, 0.028, 'triangle', 0, 560);
+      }
+
+      function chime(stepIdx) {
+        const notes = [523.25, 659.25, 783.99];
+        const f = notes[Math.max(0, Math.min(2, stepIdx || 0))];
+        tone(f, 0.22, 0.04, 'sine', 0);
+        if (stepIdx >= 2) tone(1046.5, 0.28, 0.032, 'sine', 0.05);
+      }
+
+      function snap() {
+        const c = getCtx();
+        if (!c) return;
+        try {
+          const dur = 0.045;
+          const len = Math.max(1, Math.floor(c.sampleRate * dur));
+          const buf = c.createBuffer(1, len, c.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
+          }
+          const src = c.createBufferSource();
+          src.buffer = buf;
+          const filt = c.createBiquadFilter();
+          filt.type = 'bandpass';
+          filt.frequency.value = 1850;
+          filt.Q.value = 2.2;
+          const g = c.createGain();
+          g.gain.value = 0.055;
+          src.connect(filt);
+          filt.connect(g);
+          g.connect(c.destination);
+          src.start();
+        } catch (_) {
+          // Ignore noise buffer error
+        }
+        tone(125, 0.09, 0.042, 'sine', 0, 54);
+      }
+
+      function chord() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          tone(f, 0.42, 0.026, 'sine', i * 0.038);
+        });
+      }
+
+      return {
+        unlock,
+        syncButton,
+        setMuted,
+        toggle,
+        isMuted: () => muted,
+        tick,
+        chime,
+        snap,
+        chord
+      };
+    })();
+
     const PRESETS = {
       classic: { sigmaOverRho: 4, r: 1.0, areaScale: 1.0 },
       thick2x: { sigmaOverRho: 4, r: 1.0, areaScale: 2.0 },
@@ -14524,26 +15545,45 @@ svg *:focus {
       tension_arrows: 'tension_arrows'
     };
 
+    const CLASSIC_DEFAULT_FEEDBACK =
+      "Pick an option above — or tap Help from Potato and I'll spin it live with you!";
+
     const CLASSIC_MCQ = {
       a: {
         correct: false,
+        omega: 1.0,
+        targetProgress: 0.47,
         feedback:
-          'Not quite 1 rad/s — that would happen if the radius were 2 m! Tap Help from Potato to look inside the 3D wire!'
+          "Not quite 1 rad/s — that's for a 2 m ring! Tap Help from Potato and I'll spin this 1 m ring with you!",
+        handoffCaption:
+          "You guessed 1 rad/s — let's spin it live and see why it survives past 1!"
       },
       b: {
         correct: true,
+        omega: 2.0,
+        targetProgress: 0.92,
         feedback:
-          'Spot on! ω = (1/r)√(σ/ρ) = 2 rad/s. Curious why wire thickness A cancels out? Tap Help from Potato to zoom inside the wire cross-section!'
+          "Spot on! ω = (1/r)√(σ/ρ) = 2 rad/s. Curious why wire thickness A cancels out? Tap Help from Potato and I'll slice it open in 3D!",
+        handoffCaption:
+          "Nice instinct on 2 rad/s — let's prove why wire thickness A cancels live in 3D!"
       },
       c: {
         correct: false,
+        omega: 4.0,
+        targetProgress: 1.0,
         feedback:
-          'Close! 4 is σ/ρ itself — remember stress climbs with ω², so we take a square root! Tap Help from Potato to build it step by step.'
+          "Close! 4 is σ/ρ itself — stress climbs with ω², so we need a square root! Tap Help from Potato and we'll build it together.",
+        handoffCaption:
+          "You guessed 4 rad/s — let's spin it to 4 and see what snaps!"
       },
       d: {
         correct: false,
+        omega: Math.SQRT2,
+        targetProgress: 0.67,
         feedback:
-          'Classic exam trap! √2 ≈ 1.41 rad/s happens when you count only ONE cut end of a half-ring instead of TWO. Let Potato show you live!'
+          "Classic exam trap! √2 ≈ 1.41 rad/s counts only ONE cut end instead of TWO. Tap Help from Potato and I'll show you live!",
+        handoffCaption:
+          "Let's bust that √2 trap together — first, quick gut check on wire thickness!"
       }
     };
 
@@ -14552,15 +15592,19 @@ svg *:focus {
       viewMode: 'classic', // 'classic' | 'interactive'
       hasEnteredInteractive: false,
       classicSelected: null,
+      lastHandedOffClassicChoice: null,
       activeSceneNodeId: 'stage_1',
       currentNodeId: 'stage_1',
       activeOverlay: null, // null | 'step' | 'question' | 'notes' | 'lab' | 'clue' | 'ask' | 'map'
       cueToken: 0,
       playingCue: false,
       pinsRevealed: false,
-      activePins: [], // [{ el, anchor, align, fixedCenter }]
+      activePins: [], // [{ el, anchor, align, defaultAlign, fixedCenter }]
       anchors: {},
       lastTelemetry: null,
+      lastCaptionText: '',
+      wasSnapped: false,
+      lastFocusedEl: null,
 
       // Progress & Mastery Tracking
       visitedNodes: new Set(['stage_1']),
@@ -14575,6 +15619,7 @@ svg *:focus {
       beaconsCaptured: new Set(),
       fusionStep: 0,
       fusionAnimating: false,
+      fusionTimer: null,
       twistIndex: 0,
       twistsDone: new Set(),
       twistAnswers: {},
@@ -14604,7 +15649,35 @@ svg *:focus {
         }
         targetEl.classList.remove('is-streaming');
         activeStreams.delete(targetEl);
+        if (typeof handle.onCancel === 'function') {
+          handle.onCancel();
+        }
       }
+    }
+
+    function makePinHeightWatcher(pinEl) {
+      let prevH = pinEl ? pinEl.offsetHeight : 0;
+      return function onWord() {
+        if (!pinEl || !pinEl.isConnected) return;
+        const h = pinEl.offsetHeight;
+        if (h !== prevH) {
+          prevH = h;
+          schedulePinLayout();
+        }
+      };
+    }
+
+    function snapStreamingPromptsIn(container) {
+      if (!container) return;
+      container.querySelectorAll('[data-stream-prompt]').forEach((t) => {
+        if (activeStreams.has(t)) {
+          cancelStream(t);
+          t.textContent = t.dataset.streamPrompt || '';
+        }
+      });
+      container.querySelectorAll('.stream-controls-wait').forEach((c) => {
+        c.classList.add('is-ready');
+      });
     }
 
     function wordCadenceDelay(word, baseMs) {
@@ -14626,6 +15699,7 @@ svg *:focus {
       const fullText = String(text == null ? '' : text);
       const baseMs = typeof cfg.wordDelayMs === 'number' ? cfg.wordDelayMs : 125;
       const onDone = typeof cfg.onDone === 'function' ? cfg.onDone : null;
+      const onCancel = typeof cfg.onCancel === 'function' ? cfg.onCancel : null;
 
       if (!fullText || cfg.immediate || prefersReducedMotion) {
         targetEl.textContent = fullText;
@@ -14643,7 +15717,7 @@ svg *:focus {
       targetEl.appendChild(caret);
 
       let idx = 0;
-      const handle = { timer: null, skipHandler: null };
+      const handle = { timer: null, skipHandler: null, onCancel };
 
       function finishNow() {
         clearTimeout(handle.timer);
@@ -14692,6 +15766,7 @@ svg *:focus {
       const cfg = opts || {};
       const baseMs = typeof cfg.wordDelayMs === 'number' ? cfg.wordDelayMs : 120;
       const onDone = typeof cfg.onDone === 'function' ? cfg.onDone : null;
+      const onCancel = typeof cfg.onCancel === 'function' ? cfg.onCancel : null;
 
       targetEl.innerHTML = html || '';
       if (!html || cfg.immediate || prefersReducedMotion) {
@@ -14749,7 +15824,7 @@ svg *:focus {
       caret.setAttribute('aria-hidden', 'true');
 
       let idx = 0;
-      const handle = { timer: null, skipHandler: null };
+      const handle = { timer: null, skipHandler: null, onCancel };
 
       function finishNow() {
         clearTimeout(handle.timer);
@@ -14860,15 +15935,25 @@ svg *:focus {
     function updateCaption(text, immediate) {
       if (!el.cinemaCaption) return;
       const nextText = text || '';
+      state.lastCaptionText = nextText;
       clearTimeout(state.captionTimer);
       el.cinemaCaption.classList.remove('is-updating');
+      if (el.potatoSrLive) {
+        el.potatoSrLive.textContent = nextText;
+      }
       if (el.potatoSpeech) {
-        el.potatoSpeech.classList.toggle('is-speaking', !immediate && Boolean(nextText));
+        el.potatoSpeech.classList.toggle(
+          'is-speaking',
+          !immediate && !prefersReducedMotion && Boolean(nextText)
+        );
       }
       streamText(el.cinemaCaption, nextText, {
         wordDelayMs: 130,
         immediate: Boolean(immediate),
         onDone() {
+          if (el.potatoSpeech) el.potatoSpeech.classList.remove('is-speaking');
+        },
+        onCancel() {
           if (el.potatoSpeech) el.potatoSpeech.classList.remove('is-speaking');
         }
       });
@@ -14894,6 +15979,11 @@ svg *:focus {
         }
       },
       onTelemetry(tel) {
+        const nowSnapped = Boolean(tel && tel.snapped);
+        if (nowSnapped && !state.wasSnapped) {
+          SoundEngine.snap();
+        }
+        state.wasSnapped = nowSnapped;
         state.lastTelemetry = tel;
         updateTransportUI(tel);
         syncLabStressMeter(tel);
@@ -14903,6 +15993,9 @@ svg *:focus {
         const tel = ringCanvas.getTelemetry();
         syncLabControls(tel.params, tel);
         syncLiveRadiusReadout(tel);
+        if (tel && tel.params && typeof tel.params.areaScale === 'number') {
+          updateCrossSectionToggleButtons(tel.params.areaScale);
+        }
         if (
           changed &&
           typeof changed.r === 'number' &&
@@ -14913,6 +16006,7 @@ svg *:focus {
         }
       },
       onDetentHit(rVal) {
+        SoundEngine.tick();
         if (state.activeSceneNodeId === 'stage_6' && state.twistIndex === 1) {
           handleTwistRadiusMoved(rVal, true);
           const sol = RingPhysicsEngine.solve({
@@ -14928,6 +16022,11 @@ svg *:focus {
         }
       },
       onHotspotClick(hotspotId) {
+        // Inside 3D Wire Cross-Section, tapping the exposed cutaway morphs 1× ↔ 2× area live!
+        if (ringCanvas.mode === 'cross_section_3d' && hotspotId === 'arc_slice') {
+          toggleCrossSectionArea();
+          return;
+        }
         // On Scene 1 Clues, tapping the glowing radius or wire rim directly on canvas captures that beacon!
         if (state.activeSceneNodeId === 'stage_1_clues') {
           if (hotspotId === 'radius_arrow' && !state.beaconsCaptured.has('radius')) {
@@ -14947,10 +16046,41 @@ svg *:focus {
         }
         const tokenId = HOTSPOT_TO_TOKEN[hotspotId];
         if (tokenId && INLINE_TOKENS[tokenId]) {
+          SoundEngine.tick();
           openClueBubble(tokenId);
         }
       }
     });
+
+    function updateCrossSectionToggleButtons(areaScale) {
+      if (!el.sceneOverlay) return;
+      const isThick = areaScale >= 1.5;
+      el.sceneOverlay.querySelectorAll('[data-area-morph]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', isThick ? 'true' : 'false');
+        btn.classList.toggle('is-thick', isThick);
+        btn.textContent = isThick ? 'Compare 1× ↔ 2× Area · 2×' : 'Compare 1× ↔ 2× Area · 1×';
+      });
+    }
+
+    function toggleCrossSectionArea() {
+      const tel = ringCanvas.getTelemetry();
+      const curArea = tel && tel.params ? tel.params.areaScale : 2;
+      const nextArea = curArea >= 1.5 ? 1 : 2;
+      const nextParams = Object.assign({}, tel.params, { areaScale: nextArea });
+      syncLabControls(nextParams);
+      ringCanvas.animateParamsTo({ areaScale: nextArea }, 420);
+      SoundEngine.tick();
+      updateCrossSectionToggleButtons(nextArea);
+      const pinFeedbackStreaming = Boolean(
+        el.sceneOverlay && el.sceneOverlay.querySelector('.pin-feedback.is-streaming')
+      );
+      updateCaption(
+        nextArea === 2
+          ? '2× Thick wire: double fibers (2T) AND double mass — stress σ = T/A stays identical!'
+          : '1× Thin wire: half the fibers AND half the mass — exact same breaking ω = 2 rad/s!',
+        pinFeedbackStreaming
+      );
+    }
 
     ringCanvas.setTheme('dark');
     ringCanvas.setSafeZone(computeSafeZone());
@@ -15050,7 +16180,8 @@ svg *:focus {
       const minX = padX;
       const maxX = vw - padX;
       const minY = hasTwistBar ? (isMobile ? 114 : 122) : isMobile ? 64 : 76;
-      const maxY = vh - (isMobile ? 114 : 88);
+      // Reserve extra bottom clearance on Stage 6 so Twist cards never overlap the live bottom meter bar
+      const maxY = vh - (hasTwistBar ? (isMobile ? 166 : 148) : isMobile ? 114 : 88);
 
       const items = [];
       for (let i = 0; i < pins.length; i++) {
@@ -15087,6 +16218,10 @@ svg *:focus {
             align = 'left';
           }
           box = boxFromAnchor(ax, ay, w, h, align);
+        }
+
+        if (pin.offsetY) {
+          box.y += pin.offsetY;
         }
 
         const extraTop = align === 'below' ? 8 : 0;
@@ -15185,28 +16320,45 @@ svg *:focus {
       }
     }
 
+    function setCanvasHideBreakReadout(hidden) {
+      const val = Boolean(hidden);
+      if (typeof ringCanvas.setState === 'function') {
+        ringCanvas.setState({ hideBreakReadout: val });
+      } else if (typeof ringCanvas.setHideBreakReadout === 'function') {
+        ringCanvas.setHideBreakReadout(val);
+      } else {
+        ringCanvas.hideBreakReadout = val;
+      }
+    }
+
     function clearScenePins() {
       clearTimeout(state.followUpTimer);
       state.followUpTimer = null;
+      clearTimeout(state.fusionTimer);
+      state.fusionTimer = null;
       state.activePins = [];
       state.pinsRevealed = false;
       state.fusionAnimating = false;
       el.sceneOverlay.innerHTML = '';
       ringCanvas.setGhostPreview(null);
       ringCanvas.setVectorHighlight(null);
+      setCanvasHideBreakReadout(false);
       ringCanvas.setSafeZone(computeSafeZone());
     }
 
     function registerPin(pinEl, opts) {
       const cfg = opts || {};
+      const align = cfg.align || 'above';
       pinEl.classList.add('scene-pin');
-      pinEl.dataset.align = cfg.align || 'above';
+      pinEl.dataset.align = align;
       if (cfg.tone) pinEl.dataset.tone = cfg.tone;
       el.sceneOverlay.appendChild(pinEl);
       const record = {
         el: pinEl,
         anchor: cfg.anchor || 'ring_center',
-        align: cfg.align || 'above',
+        align,
+        defaultAlign: align,
+        offsetY: Number.isFinite(cfg.offsetY) ? cfg.offsetY : 0,
         fixedCenter: Boolean(cfg.fixedCenter)
       };
       state.activePins.push(record);
@@ -15230,8 +16382,13 @@ svg *:focus {
               const txt = t.dataset.streamPrompt;
               if (txt && !t.dataset.streamedOnce) {
                 t.dataset.streamedOnce = '1';
+                // Ensure only one typing caret animates at a time
+                if (activeStreams.has(el.cinemaCaption) && state.lastCaptionText) {
+                  updateCaption(state.lastCaptionText, true);
+                }
                 streamText(t, txt, {
                   wordDelayMs: 125,
+                  onWord: makePinHeightWatcher(p),
                   onDone() {
                     p.querySelectorAll('.stream-controls-wait').forEach((c) =>
                       c.classList.add('is-ready')
@@ -15345,6 +16502,17 @@ svg *:focus {
       const actionsEl = document.createElement('div');
       actionsEl.className = 'pin-actions is-hidden';
 
+      function createAreaMorphButton() {
+        const morphBtn = document.createElement('button');
+        morphBtn.type = 'button';
+        morphBtn.className = 'pin-secondary-btn pin-morph-btn is-morph is-thick';
+        morphBtn.dataset.areaMorph = '1';
+        morphBtn.setAttribute('aria-pressed', 'true');
+        morphBtn.textContent = 'Compare 1× ↔ 2× Area · 2×';
+        morphBtn.addEventListener('click', () => toggleCrossSectionArea());
+        return morphBtn;
+      }
+
       function triggerActionAnimation(act, statusLabel) {
         if (!act) return;
         if (act.params) {
@@ -15394,7 +16562,11 @@ svg *:focus {
         optionButtons.push(btn);
 
         btn.addEventListener('click', () => {
+          snapStreamingPromptsIn(pinEl);
           state.guessesTested++;
+          const isCutawayAction = Boolean(
+            spec.onSolvedAction && spec.onSolvedAction.mode === 'cross_section_3d'
+          );
           if (opt.isCorrect) {
             optionButtons.forEach((b) => {
               b.disabled = true;
@@ -15403,10 +16575,12 @@ svg *:focus {
             btn.classList.add('is-correct');
             pinEl.classList.add('is-solved');
             el.btnAskTrigger.classList.remove('is-invited');
+            SoundEngine.chord();
 
             feedbackEl.className = 'pin-feedback is-ok';
             streamText(feedbackEl, opt.feedback, {
               wordDelayMs: 125,
+              onWord: makePinHeightWatcher(pinEl),
               onDone: () => schedulePinLayout()
             });
             ringCanvas.triggerCelebration('solve');
@@ -15414,14 +16588,15 @@ svg *:focus {
             if (spec.onSolvedAction) {
               triggerActionAnimation(
                 spec.onSolvedAction,
-                spec.onSolvedAction.mode === 'cross_section_3d'
+                isCutawayAction
                   ? 'Zooming inside 3D wire cross-section…'
                   : undefined
               );
-              if (spec.onSolvedAction.mode === 'cross_section_3d') {
+              if (isCutawayAction) {
+                // Immediate bottom caption update avoids dual-caret collision while pin feedback streams
                 updateCaption(
-                  '3D cross-section cut: 2× face area adds 2× fibers AND 2× heavy atoms!',
-                  false
+                  '3D cross-section cut: tap the wire face or toggle below to compare 1× vs 2× area!',
+                  true
                 );
               }
             }
@@ -15438,7 +16613,9 @@ svg *:focus {
               });
               actionsEl.appendChild(nextBtn);
             }
-            if (spec.peekCta) {
+            if (isCutawayAction) {
+              actionsEl.appendChild(createAreaMorphButton());
+            } else if (spec.peekCta) {
               const peekBtn = document.createElement('button');
               peekBtn.type = 'button';
               peekBtn.className = 'pin-peek-btn';
@@ -15453,24 +16630,33 @@ svg *:focus {
             void pinEl.offsetWidth;
             pinEl.classList.add('is-wrong');
             setTimeout(() => pinEl.classList.remove('is-wrong'), 460);
+            SoundEngine.tick();
 
             feedbackEl.className = 'pin-feedback is-trap';
             streamText(feedbackEl, opt.feedback, {
               wordDelayMs: 125,
+              onWord: makePinHeightWatcher(pinEl),
               onDone: () => schedulePinLayout()
             });
             el.btnAskTrigger.classList.add('is-invited');
 
             // On Stage 1, even a wrong "Yes, stronger!" tap zooms into the 3D cutaway to prove 2× fibers = 2× mass!
-            if (node.id === 'stage_1' && spec.onSolvedAction) {
+            if (node.id === 'stage_1' && isCutawayAction) {
               triggerActionAnimation(
                 spec.onSolvedAction,
                 'Zooming inside 3D wire cross-section…'
               );
+              // Immediate bottom caption update avoids dual-caret collision while pin feedback streams
               updateCaption(
                 'Look inside the 3D cut: 2× thicker wire packs 2× fibers AND 2× mass!',
-                false
+                true
               );
+              actionsEl.classList.remove('is-hidden');
+              const oldPeek = actionsEl.querySelector('.pin-peek-btn');
+              if (oldPeek) oldPeek.remove();
+              if (!actionsEl.querySelector('[data-area-morph]')) {
+                actionsEl.insertBefore(createAreaMorphButton(), actionsEl.firstChild);
+              }
             }
 
             if (spec.helpNode && !actionsEl.querySelector('.pin-why-btn')) {
@@ -15511,7 +16697,10 @@ svg *:focus {
         if (!allDone) return;
         if (spec.equationUnlock) {
           const added = unlockNote(spec.equationUnlock);
-          if (added) ringCanvas.triggerCelebration('unlock');
+          if (added) {
+            ringCanvas.triggerCelebration('unlock');
+            SoundEngine.chord();
+          }
         }
         if (ctaPinEl) {
           ctaPinEl.classList.remove('is-hidden');
@@ -15552,9 +16741,9 @@ svg *:focus {
           state.beaconsCaptured.add(b.id);
           state.cluesFound.add(b.id);
           renderBeaconContents(true);
+          SoundEngine.tick();
           if (b.flash) ringCanvas.flashElement(b.flash, 'ok');
-          ringCanvas.triggerCelebration('capture');
-          showToast(b.plainNote || b.unlockedLabel, 'info');
+          ringCanvas.triggerCelebration('capture', b.anchor);
           updateCaption(b.plainNote || b.unlockedLabel, false);
           maybeRevealCompleteCta();
           schedulePinLayout();
@@ -15790,6 +16979,7 @@ svg *:focus {
 
         btn.addEventListener('click', () => {
           if (solved) return;
+          snapStreamingPromptsIn(pinEl);
           state.guessesTested++;
 
           if (tile.id === spec.answerId) {
@@ -15826,6 +17016,7 @@ svg *:focus {
               ringCanvas.setVectorHighlight('sin');
             }
             ringCanvas.triggerCelebration('solve');
+            SoundEngine.chord();
 
             if (spec.equationUnlock) {
               unlockNote(spec.equationUnlock);
@@ -15833,15 +17024,15 @@ svg *:focus {
 
             feedbackEl.className = 'pin-feedback is-ok';
 
-            // Stage 3 smooth handoff into centripetal_arrow Yes/No followUp!
-            let launchFollowUp = null;
+            // Stage 3 student-paced handoff into centripetal_arrow Yes/No followUp (no auto-teleport!)
             if (spec.followUp) {
               actionsEl.innerHTML = '';
               actionsEl.classList.remove('is-hidden');
               let followUpLaunched = false;
-              launchFollowUp = () => {
+              const launchFollowUp = () => {
                 if (followUpLaunched || state.activeSceneNodeId !== node.id) return;
                 followUpLaunched = true;
+                SoundEngine.tick();
                 clearScenePins();
                 ringCanvas.setVectorHighlight('centripetal');
                 renderYesNoPin(spec.followUp, node, { isFollowUp: true });
@@ -15868,11 +17059,9 @@ svg *:focus {
 
             streamText(feedbackEl, tile.correctFeedback || 'Locked in!', {
               wordDelayMs: 125,
+              onWord: makePinHeightWatcher(pinEl),
               onDone() {
                 schedulePinLayout();
-                if (launchFollowUp) {
-                  state.followUpTimer = setTimeout(launchFollowUp, 1100);
-                }
               }
             });
             schedulePinLayout();
@@ -15886,6 +17075,7 @@ svg *:focus {
               btn.classList.remove('is-wrong');
               slotEl.classList.remove('is-wrong');
             }, 460);
+            SoundEngine.tick();
 
             if (tile.vectorHighlight) {
               ringCanvas.setVectorHighlight(tile.vectorHighlight);
@@ -15893,6 +17083,7 @@ svg *:focus {
             feedbackEl.className = 'pin-feedback is-trap';
             streamText(feedbackEl, tile.wrongHint || 'Try another piece of the vector!', {
               wordDelayMs: 125,
+              onWord: makePinHeightWatcher(pinEl),
               onDone: () => schedulePinLayout()
             });
             el.btnAskTrigger.classList.add('is-invited');
@@ -15987,39 +17178,51 @@ svg *:focus {
 
       const steps = spec.steps || [];
 
-      function buildStepTrack(stepIdx) {
-        const track = document.createElement('div');
-        track.className = 'fusion-step-track';
-        track.setAttribute('aria-hidden', 'true');
-        for (let i = 0; i < 3; i++) {
-          const dot = document.createElement('span');
-          dot.className = 'fusion-step-dot';
-          if (i < stepIdx) dot.classList.add('is-done');
-          else if (i === stepIdx) dot.classList.add('is-active');
-          track.appendChild(dot);
+      // Keep .fusion-header and .fusion-step-track mounted across all 3 taps so step dots animate cleanly!
+      const header = document.createElement('div');
+      header.className = 'fusion-header';
+
+      const badgeEl = document.createElement('span');
+      badgeEl.className = 'fusion-badge';
+      badgeEl.textContent = spec.badge || 'Step 5 · Tap-to-Cancel';
+      header.appendChild(badgeEl);
+
+      const titleEl = document.createElement('h2');
+      titleEl.className = 'fusion-title';
+      titleEl.textContent = spec.title || 'Match Eq ① & Eq ②';
+      header.appendChild(titleEl);
+
+      const track = document.createElement('div');
+      track.className = 'fusion-step-track';
+      track.setAttribute('aria-hidden', 'true');
+      const stepDots = [];
+      for (let i = 0; i < 3; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'fusion-step-dot';
+        track.appendChild(dot);
+        stepDots.push(dot);
+      }
+      header.appendChild(track);
+      stage.appendChild(header);
+
+      function syncStepTrack(stepIdx) {
+        titleEl.textContent =
+          stepIdx < 3
+            ? spec.title || 'Match Eq ① & Eq ②'
+            : spec.solvedTitle || 'dθ & Wire Area A Cancelled!';
+        for (let i = 0; i < stepDots.length; i++) {
+          stepDots[i].classList.toggle('is-done', i < stepIdx);
+          stepDots[i].classList.toggle('is-active', i === stepIdx);
         }
-        return track;
       }
 
       function paintFusionStep() {
         const stepIdx = state.fusionStep;
-        stage.innerHTML = '';
-
-        const header = document.createElement('div');
-        header.className = 'fusion-header';
-        header.innerHTML =
-          '<span class="fusion-badge">' +
-          escHtml(spec.badge || 'Step 5 · Tap-to-Cancel') +
-          '</span>' +
-          '<h2 class="fusion-title">' +
-          escHtml(
-            stepIdx < 3
-              ? spec.title || 'Match Eq ① & Eq ②'
-              : spec.solvedTitle || 'dθ & Wire Area A Cancelled!'
-          ) +
-          '</h2>';
-        header.appendChild(buildStepTrack(stepIdx));
-        stage.appendChild(header);
+        syncStepTrack(stepIdx);
+        // Preserve mounted .fusion-header & .fusion-step-track while replacing only step body children
+        while (header.nextSibling) {
+          stage.removeChild(header.nextSibling);
+        }
 
         const stack = document.createElement('div');
         stack.className = 'fusion-eq-stack';
@@ -16179,8 +17382,17 @@ svg *:focus {
                 chip.classList.add('is-cancelled');
                 chip.disabled = true;
               });
+              SoundEngine.chime(currentStep);
               ringCanvas.triggerCelebration('capture');
-              setTimeout(() => {
+              updateCaption(
+                currentStep === 0
+                  ? 'Poof — slice angle dθ cancels on both sides! Now tap wire area A!'
+                  : 'Cut face Area A vanishes 1:1! One tap left to unlock breaking speed ω!',
+                false
+              );
+              clearTimeout(state.fusionTimer);
+              state.fusionTimer = setTimeout(() => {
+                state.fusionTimer = null;
                 state.fusionAnimating = false;
                 if (state.activeSceneNodeId !== node.id) return;
                 state.fusionStep = currentStep + 1;
@@ -16193,7 +17405,13 @@ svg *:focus {
             // Final Tap 3: Solve ω_max = 2.00 rad/s & fire 3D spin-up snap victoryCue!
             state.fusionStep = 3;
             if (spec.equationUnlock) unlockNote(spec.equationUnlock);
+            SoundEngine.chime(2);
+            SoundEngine.chord();
             ringCanvas.triggerCelebration('solve');
+            updateCaption(
+              'Nailed it! Breaking speed ω = (1/r)√(σ/ρ) = 2.00 rad/s — watch the live snap!',
+              false
+            );
 
             const vCue = steps[2] && steps[2].victoryCue;
             if (vCue) {
@@ -16254,6 +17472,7 @@ svg *:focus {
           tab.textContent = (state.twistsDone.has(tw.id) ? '✓ ' : '') + tw.tabLabel;
           tab.addEventListener('click', () => {
             if (state.twistIndex === idx) return;
+            SoundEngine.tick();
             state.twistIndex = idx;
             activateTwist(idx, true);
           });
@@ -16270,6 +17489,11 @@ svg *:focus {
         twistPinEl = document.createElement('div');
         const card = document.createElement('div');
         card.className = 'twist-control-card';
+
+        // Hide bottom canvas 'Break ω = 2.00 rad/s' meter spoiler on Twist 1 until answered
+        setCanvasHideBreakReadout(
+          tw.id === 'twist_thickness' && !state.twistAnswers[tw.id]
+        );
 
         const eyebrow = document.createElement('span');
         eyebrow.className = 'pin-eyebrow';
@@ -16322,6 +17546,8 @@ svg *:focus {
             btn.textContent = fmtNum(d.r, 1) + ' m';
             btn.title = d.label + ' (' + d.omegaText + ')';
             btn.addEventListener('click', () => {
+              snapStreamingPromptsIn(twistPinEl);
+              SoundEngine.tick();
               const nextParams = {
                 sigmaOverRho: 4,
                 r: d.r,
@@ -16357,6 +17583,20 @@ svg *:focus {
           const prevAnswer = state.twistAnswers[tw.id];
           const buttons = [];
 
+          // Zero-spoiler Twist 1 badge: only reveals 'Break ω = 2.00 rad/s ✓' AFTER the student answers!
+          let twistBadge = null;
+          if (tw.id === 'twist_thickness') {
+            twistBadge = document.createElement('span');
+            twistBadge.className = 'caliper-pill is-captured';
+            twistBadge.textContent = prevAnswer
+              ? 'Wire area: 2A · Break ω = 2.00 rad/s ✓'
+              : 'Wire area: 2A · Same metal (σ/ρ = 4)';
+          } else if (tw.id === 'twist_material') {
+            twistBadge = document.createElement('span');
+            twistBadge.className = 'caliper-pill is-captured';
+            twistBadge.textContent = 'Alloy σ/ρ = 16 · r = 1.0 m';
+          }
+
           (tw.options || []).forEach((opt) => {
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -16371,13 +17611,21 @@ svg *:focus {
             }
 
             btn.addEventListener('click', () => {
+              snapStreamingPromptsIn(twistPinEl);
               state.guessesTested++;
               state.twistAnswers[tw.id] = opt.id;
               buttons.forEach((b) => b.classList.remove('is-correct', 'is-wrong'));
               btn.classList.add(opt.isCorrect ? 'is-correct' : 'is-wrong');
+              if (tw.id === 'twist_thickness') {
+                setCanvasHideBreakReadout(false);
+                if (twistBadge) {
+                  twistBadge.textContent = 'Wire area: 2A · Break ω = 2.00 rad/s ✓';
+                }
+              }
               feedbackEl.className = 'pin-feedback ' + (opt.isCorrect ? 'is-ok' : 'is-trap');
               streamText(feedbackEl, opt.feedback, {
                 wordDelayMs: 125,
+                onWord: makePinHeightWatcher(twistPinEl),
                 onDone: () => schedulePinLayout()
               });
 
@@ -16385,7 +17633,9 @@ svg *:focus {
                 state.twistsDone.add(tw.id);
                 renderTwistTabs();
                 ringCanvas.triggerCelebration('solve');
+                SoundEngine.chord();
               } else {
+                SoundEngine.tick();
                 twistPinEl.classList.remove('is-wrong');
                 void twistPinEl.offsetWidth;
                 twistPinEl.classList.add('is-wrong');
@@ -16397,42 +17647,27 @@ svg *:focus {
           });
 
           card.appendChild(row);
-          if (tw.id === 'twist_thickness') {
-            const badge = document.createElement('span');
-            badge.className = 'caliper-pill is-captured';
-            badge.textContent = 'Wire area: 2A · Break ω = 2.00 rad/s';
-            card.appendChild(badge);
-          } else if (tw.id === 'twist_material') {
-            const badge = document.createElement('span');
-            badge.className = 'caliper-pill is-captured';
-            badge.textContent = 'Alloy σ/ρ = 16 · r = 1.0 m';
-            card.appendChild(badge);
+          if (twistBadge) {
+            card.appendChild(twistBadge);
           }
           card.appendChild(feedbackEl);
         }
 
+        const isLastTwist = idx >= twists.length - 1;
         const actions = document.createElement('div');
-        actions.className = 'pin-actions';
-        if (idx < twists.length - 1) {
+        actions.className = 'pin-actions twist-actions';
+        if (!isLastTwist) {
           const nextTwBtn = document.createElement('button');
           nextTwBtn.type = 'button';
-          nextTwBtn.className = 'pin-secondary-btn';
+          nextTwBtn.className = 'pin-next-btn';
           nextTwBtn.textContent = 'Next Twist →';
           nextTwBtn.addEventListener('click', () => {
+            SoundEngine.tick();
             state.twistIndex = idx + 1;
             activateTwist(idx + 1, true);
           });
           actions.appendChild(nextTwBtn);
-        }
-        if (tw.deepDiveTarget) {
-          const whyBtn = document.createElement('button');
-          whyBtn.type = 'button';
-          whyBtn.className = 'pin-why-btn';
-          whyBtn.textContent = 'Why? 💬';
-          whyBtn.addEventListener('click', () => openAskOnNode(tw.deepDiveTarget));
-          actions.appendChild(whyBtn);
-        }
-        if (spec.finishCta) {
+        } else if (spec.finishCta) {
           const finishBtn = document.createElement('button');
           finishBtn.type = 'button';
           finishBtn.className = 'pin-next-btn';
@@ -16442,12 +17677,21 @@ svg *:focus {
           );
           actions.appendChild(finishBtn);
         }
+        if (tw.deepDiveTarget) {
+          const whyBtn = document.createElement('button');
+          whyBtn.type = 'button';
+          whyBtn.className = 'pin-why-btn';
+          whyBtn.textContent = 'Why? 💬';
+          whyBtn.addEventListener('click', () => openAskOnNode(tw.deepDiveTarget));
+          actions.appendChild(whyBtn);
+        }
         card.appendChild(actions);
         twistPinEl.appendChild(card);
 
         registerPin(twistPinEl, {
           anchor: tw.anchor || 'ring_rim_top',
           align: tw.align || 'above',
+          offsetY: -22,
           tone: tw.id === 'twist_radius' ? 'a' : tw.id === 'twist_material' ? 'b' : 'ok'
         });
       }
@@ -16663,13 +17907,17 @@ svg *:focus {
       state.visitedStages.add(node.stage);
       state.currentNodeId = targetId;
       state.mapSelectedNodeId = targetId;
+      state.wasSnapped = false;
 
       el.app.dataset.stage = String(node.stage);
       el.app.dataset.node = targetId;
       el.btnAskTrigger.classList.remove('is-invited');
 
       updateStepPillLabel();
-      updateCaption(node.cinemaCaption || node.subtitle || node.title, options.initial);
+      const nextCaption =
+        options.captionOverride || node.cinemaCaption || node.subtitle || node.title;
+      // Pass immediate=true for Ask Drawer detours so only ONE typing caret animates at a time
+      updateCaption(nextCaption, Boolean(options.initial || !node.inScene));
       updateAskBadge(node);
       renderQuestionRibbon(node);
       renderStepMenu();
@@ -16682,7 +17930,7 @@ svg *:focus {
           state.activeOverlay === 'map' ||
           state.activeOverlay === 'step'
         ) {
-          closeAllOverlays();
+          closeAllOverlays({ skipRestoreFocus: true });
         }
         if (targetId === 'stage_5') {
           state.fusionStep = 0;
@@ -16729,6 +17977,7 @@ svg *:focus {
           }
           if (targetId === 'stage_6_complete') {
             ringCanvas.triggerCelebration('solve');
+            SoundEngine.chord();
           }
           revealRegisteredPins();
         });
@@ -16746,7 +17995,7 @@ svg *:focus {
           unlockNote(node.equationUnlock);
         }
         if (state.activeOverlay === 'map' || state.activeOverlay === 'step') {
-          closeAllOverlays();
+          closeAllOverlays({ skipRestoreFocus: true });
         }
         runNodeVisualCue(node);
         renderAskDrawer(node);
@@ -16768,6 +18017,21 @@ svg *:focus {
     function replayCurrentScene() {
       const node = NODES[state.currentNodeId] || NODES[state.activeSceneNodeId];
       if (!node) return;
+      clearTimeout(state.followUpTimer);
+      state.followUpTimer = null;
+      state.wasSnapped = false;
+
+      // Restore every pin's default alignment (e.g. Stage 1 returning from cross_section_3d 'below' to 'above')
+      state.activePins.forEach((p) => {
+        if (p.defaultAlign) {
+          p.align = p.defaultAlign;
+          p.el.dataset.align = p.defaultAlign;
+        }
+      });
+
+      const baseCaption = node.cinemaCaption || node.subtitle || node.title;
+      updateCaption(baseCaption, Boolean(!node.inScene));
+
       if (node.id === 'stage_6' && node.inScene && node.inScene.twists) {
         const tw = node.inScene.twists[state.twistIndex];
         if (tw && tw.sceneCue) {
@@ -16867,10 +18131,7 @@ svg *:focus {
         (node.bodyHtml || '');
       body.appendChild(explain);
       streamHtml(explain, combinedHtml, {
-        wordDelayMs: 120,
-        onDone() {
-          wireInlineTokens(explain);
-        }
+        wordDelayMs: 120
       });
       wireInlineTokens(explain);
 
@@ -16907,6 +18168,7 @@ svg *:focus {
             '</span>';
 
           btn.addEventListener('click', () => {
+            SoundEngine.tick();
             navigateToNode(ch.target, node.id);
           });
           list.appendChild(btn);
@@ -16967,8 +18229,11 @@ svg *:focus {
         if (state.exploredTokens.has(tokenId)) {
           btn.classList.add('is-explored');
         }
+        if (btn.dataset.wired === '1') return;
+        btn.dataset.wired = '1';
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
+          SoundEngine.tick();
           openClueBubble(tokenId);
         });
       });
@@ -17364,11 +18629,59 @@ svg *:focus {
     }
 
     // -----------------------------------------------------------------------
-    // 13. Mutual-Exclusion Overlay Manager & Theme Switcher
+    // 13. Mutual-Exclusion Overlay Manager, Focus Trap & Theme Switcher
     // -----------------------------------------------------------------------
-    function closeAllOverlays() {
-      const wasMap = state.activeOverlay === 'map';
+    function getAllOverlayElements() {
+      return [
+        el.stepMenu,
+        el.questionRibbon,
+        el.notesPopover,
+        el.labPopover,
+        el.clueBubble,
+        el.askDrawer,
+        el.constellationCurtain
+      ];
+    }
+
+    function getFocusableElements(container) {
+      if (!container) return [];
+      const nodes = container.querySelectorAll(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      const out = [];
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const rect = n.getBoundingClientRect ? n.getBoundingClientRect() : null;
+        if (rect && rect.width > 0 && rect.height > 0) {
+          out.push(n);
+        }
+      }
+      return out;
+    }
+
+    function trapDialogTab(e, container) {
+      const focusables = getFocusableElements(container);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !container.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !container.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    function closeAllOverlays(opts) {
+      const cfg = opts || {};
+      const wasOverlay = state.activeOverlay;
+      const wasMap = wasOverlay === 'map';
       state.activeOverlay = null;
+
+      getAllOverlayElements().forEach((ov) => setInert(ov, true));
 
       el.stepMenu.classList.remove('is-open');
       el.stepMenu.setAttribute('aria-hidden', 'true');
@@ -17410,6 +18723,18 @@ svg *:focus {
         ringCanvas.setDimmed(false);
       }
       syncPinDimming();
+
+      if (wasOverlay && !cfg.skipRestoreFocus && state.lastFocusedEl) {
+        const target = state.lastFocusedEl;
+        state.lastFocusedEl = null;
+        if (target.isConnected && typeof target.focus === 'function') {
+          try {
+            target.focus({ preventScroll: true });
+          } catch (_) {
+            // Ignore focus error if element became hidden
+          }
+        }
+      }
     }
 
     function openOverlay(name) {
@@ -17417,62 +18742,100 @@ svg *:focus {
         closeAllOverlays();
         return;
       }
+      if (!state.activeOverlay && document.activeElement && document.activeElement !== document.body) {
+        state.lastFocusedEl = document.activeElement;
+      }
       const keepMapDim = name === 'map';
-      closeAllOverlays();
+      closeAllOverlays({ skipRestoreFocus: true });
       state.activeOverlay = name;
+
+      let focusTarget = null;
 
       if (name === 'step') {
         renderStepMenu();
+        setInert(el.stepMenu, false);
         el.stepMenu.classList.add('is-open');
         el.stepMenu.setAttribute('aria-hidden', 'false');
         el.btnStepPicker.classList.add('is-active');
         el.btnStepPicker.setAttribute('aria-expanded', 'true');
         el.popoverScrim.classList.add('is-open');
+        el.popoverScrim.setAttribute('aria-hidden', 'false');
+        focusTarget = el.stepMenu.querySelector('.step-menu-item');
       } else if (name === 'question') {
+        setInert(el.questionRibbon, false);
         el.questionRibbon.classList.add('is-open');
         el.questionRibbon.setAttribute('aria-hidden', 'false');
         el.btnQuestionToggle.classList.add('is-active');
         el.btnQuestionToggle.setAttribute('aria-expanded', 'true');
         el.popoverScrim.classList.add('is-open');
+        el.popoverScrim.setAttribute('aria-hidden', 'false');
+        focusTarget = el.btnCloseQuestion;
       } else if (name === 'notes') {
         renderNotesUI(false);
+        setInert(el.notesPopover, false);
         el.notesPopover.classList.add('is-open');
         el.notesPopover.setAttribute('aria-hidden', 'false');
         el.btnNotes.classList.add('is-active');
         el.btnNotes.setAttribute('aria-expanded', 'true');
         el.popoverScrim.classList.add('is-open');
+        el.popoverScrim.setAttribute('aria-hidden', 'false');
+        focusTarget = el.btnCloseNotes;
       } else if (name === 'lab') {
         const tel = ringCanvas.getTelemetry();
         syncLabControls(tel.params, tel);
+        setInert(el.labPopover, false);
         el.labPopover.classList.add('is-open');
         el.labPopover.setAttribute('aria-hidden', 'false');
         el.btnLab.classList.add('is-active');
         el.btnLab.setAttribute('aria-expanded', 'true');
         el.popoverScrim.classList.add('is-open');
+        el.popoverScrim.setAttribute('aria-hidden', 'false');
+        focusTarget = el.btnCloseLab;
       } else if (name === 'clue') {
+        setInert(el.clueBubble, false);
         el.clueBubble.classList.add('is-open');
         el.clueBubble.setAttribute('aria-hidden', 'false');
         el.popoverScrim.classList.add('is-open');
+        el.popoverScrim.setAttribute('aria-hidden', 'false');
+        focusTarget = el.btnCloseClue;
       } else if (name === 'ask') {
         const curNode = NODES[state.currentNodeId] || NODES[state.activeSceneNodeId];
+        // Snap bottom caption immediately so Ask Drawer holds the sole typing caret
+        if (activeStreams.has(el.cinemaCaption) && state.lastCaptionText) {
+          updateCaption(state.lastCaptionText, true);
+        }
         renderAskDrawer(curNode);
+        setInert(el.askDrawer, false);
         el.askDrawer.classList.add('is-open');
         el.askDrawer.setAttribute('aria-hidden', 'false');
         el.btnAskTrigger.classList.add('is-open');
         el.btnAskTrigger.classList.remove('is-invited');
         el.btnAskTrigger.setAttribute('aria-expanded', 'true');
+        focusTarget = el.btnCloseAsk;
       } else if (name === 'map') {
         state.mapSelectedNodeId = state.currentNodeId;
         ringCanvas.setDimmed(true);
         renderConstellationMap();
+        setInert(el.constellationCurtain, false);
         el.constellationCurtain.classList.add('is-open');
         el.constellationCurtain.setAttribute('aria-hidden', 'false');
         el.btnMap.classList.add('is-active');
         el.btnMap.setAttribute('aria-expanded', 'true');
+        focusTarget = el.btnCloseMap;
       }
 
       if (!keepMapDim) ringCanvas.setDimmed(false);
       syncPinDimming();
+
+      if (focusTarget && typeof focusTarget.focus === 'function') {
+        requestAnimationFrame(() => {
+          try {
+            focusTarget.focus({ preventScroll: true });
+          } catch (_) {
+            // Ignore focus errors
+          }
+        });
+      }
     }
 
     function returnFromAskToScene() {
@@ -17496,35 +18859,65 @@ svg *:focus {
       if (el.classicThemeIconSvg) el.classicThemeIconSvg.innerHTML = nextSvg;
     }
 
-    function toggleTheme() {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    function applyTheme(nextTheme, opts) {
+      const cfg = opts || {};
+      state.theme = nextTheme === 'light' ? 'light' : 'dark';
       el.app.dataset.theme = state.theme;
       ringCanvas.setTheme(state.theme);
       syncThemeIcons();
 
-      if (state.theme === 'light') {
-        el.btnThemeToggle.setAttribute('aria-label', 'Switch to Midnight Ink dark theme');
-        el.btnThemeToggle.title = 'Switch to Midnight Ink dark theme';
-      } else {
-        el.btnThemeToggle.setAttribute('aria-label', 'Switch to Gallery Ivory light theme');
-        el.btnThemeToggle.title = 'Switch to Gallery Ivory light theme';
+      if (el.metaThemeColor) {
+        el.metaThemeColor.setAttribute(
+          'content',
+          state.theme === 'light' ? '#F8F9FC' : '#07090F'
+        );
       }
-      showToast(
+
+      const label =
         state.theme === 'light'
-          ? 'Switched to Gallery Ivory (Light)'
-          : 'Switched to Midnight Ink (Dark)',
-        'info'
-      );
+          ? 'Switch to Midnight Ink dark theme'
+          : 'Switch to Gallery Ivory light theme';
+      if (el.btnThemeToggle) {
+        el.btnThemeToggle.setAttribute('aria-label', label);
+        el.btnThemeToggle.title = label + ' (T)';
+      }
+      if (el.btnClassicTheme) {
+        el.btnClassicTheme.setAttribute('aria-label', label);
+        el.btnClassicTheme.title = label + ' (T)';
+      }
+
+      if (!cfg.skipPersist) {
+        safeStorageSet(STORAGE_KEYS.theme, state.theme);
+      }
+      if (!cfg.silent) {
+        SoundEngine.tick();
+        showToast(
+          state.theme === 'light'
+            ? 'Switched to Gallery Ivory (Light)'
+            : 'Switched to Midnight Ink (Dark)',
+          'info'
+        );
+      }
     }
 
-    function setViewMode(mode) {
+    function toggleTheme() {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+    }
+
+    function setViewMode(mode, opts) {
+      const cfg = opts || {};
       const next = mode === 'interactive' ? 'interactive' : 'classic';
       state.viewMode = next;
       el.app.dataset.view = next;
 
       if (el.classicView) {
         el.classicView.setAttribute('aria-hidden', next === 'classic' ? 'false' : 'true');
+        setInert(el.classicView, next !== 'classic');
       }
+      setInert(el.whisperBar, next !== 'interactive');
+      setInert(el.captionBar, next !== 'interactive');
+      setInert(el.sceneOverlay, next !== 'interactive');
+
       if (el.btnModeClassicTab) {
         el.btnModeClassicTab.classList.toggle('is-active', next === 'classic');
         el.btnModeClassicTab.setAttribute('aria-selected', next === 'classic' ? 'true' : 'false');
@@ -17538,22 +18931,53 @@ svg *:focus {
       }
 
       if (next === 'interactive') {
+        cancelStream(el.classicFeedbackText);
         ringCanvas.setDimmed(false);
         ringCanvas.setSafeZone(computeSafeZone());
         if (!state.hasEnteredInteractive) {
           state.hasEnteredInteractive = true;
-          navigateToNode('stage_1', null, { initial: false });
+          if (!cfg.skipInitialNav) {
+            const pickedSpec = state.classicSelected && CLASSIC_MCQ[state.classicSelected];
+            const handoffCaption = pickedSpec ? pickedSpec.handoffCaption : null;
+            if (pickedSpec) {
+              state.lastHandedOffClassicChoice = state.classicSelected;
+            }
+            navigateToNode('stage_1', null, {
+              initial: false,
+              captionOverride: handoffCaption || undefined
+            });
+          }
         } else {
           updateStepPillLabel();
-          schedulePinLayout();
+          if (!state.pinsRevealed && state.activePins.length > 0) {
+            revealRegisteredPins();
+          } else {
+            schedulePinLayout();
+          }
           const curNode = NODES[state.currentNodeId] || NODES.stage_1;
-          if (curNode && curNode.cinemaCaption) {
+          const pickedSpec = state.classicSelected && CLASSIC_MCQ[state.classicSelected];
+          if (
+            curNode &&
+            curNode.id === 'stage_1' &&
+            pickedSpec &&
+            state.lastHandedOffClassicChoice !== state.classicSelected
+          ) {
+            state.lastHandedOffClassicChoice = state.classicSelected;
+            updateCaption(pickedSpec.handoffCaption, false);
+          } else if (curNode && curNode.cinemaCaption) {
             updateCaption(curNode.cinemaCaption, false);
           }
         }
       } else {
-        closeAllOverlays();
+        cancelStream(el.cinemaCaption);
+        clearTimeout(state.followUpTimer);
+        state.followUpTimer = null;
+        closeAllOverlays({ skipRestoreFocus: true });
         ringCanvas.stopSegment();
+        state.cueToken++;
+        state.playingCue = false;
+        setStatusChip(false);
+        updateTransportUI(ringCanvas.getTelemetry());
         ringCanvas.setDimmed(true);
       }
     }
@@ -17565,14 +18989,16 @@ svg *:focus {
 
       el.classicMcqGrid.querySelectorAll('.classic-mcq-btn').forEach((btn) => {
         const key = btn.dataset.mcq;
-        btn.classList.remove('is-correct', 'is-wrong');
-        if (key === choiceKey) {
-          btn.classList.add(spec.correct ? 'is-correct' : 'is-wrong');
+        const isSelected = key === choiceKey;
+        btn.classList.remove('is-selected', 'is-correct', 'is-wrong');
+        btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+        if (isSelected) {
+          btn.classList.add('is-selected', spec.correct ? 'is-correct' : 'is-wrong');
         }
       });
 
       if (el.classicFeedbackBar) {
-        el.classicFeedbackBar.classList.remove('is-ok', 'is-trap');
+        el.classicFeedbackBar.classList.remove('is-ok', 'is-trap', 'is-speaking');
         el.classicFeedbackBar.classList.add(spec.correct ? 'is-ok' : 'is-trap');
       }
       if (el.btnClassicLaunch) {
@@ -17582,16 +19008,77 @@ svg *:focus {
           : '<span>🤖 Stuck? Help from Potato</span>';
       }
       if (el.classicFeedbackText) {
-        streamText(el.classicFeedbackText, spec.feedback, { wordDelayMs: 125 });
+        if (el.classicFeedbackBar && !prefersReducedMotion) {
+          el.classicFeedbackBar.classList.add('is-speaking');
+        }
+        streamText(el.classicFeedbackText, spec.feedback, {
+          wordDelayMs: 125,
+          onDone() {
+            if (el.classicFeedbackBar) el.classicFeedbackBar.classList.remove('is-speaking');
+          },
+          onCancel() {
+            if (el.classicFeedbackBar) el.classicFeedbackBar.classList.remove('is-speaking');
+          }
+        });
       }
+
+      // Subtly spin the dimmed background 3D ring to this choice's exact ω!
+      ringCanvas.setParams(PRESETS.classic);
+      ringCanvas.setMode('spin_3d');
+      const curProg = (ringCanvas.getTelemetry() && ringCanvas.getTelemetry().progress) || 0.42;
+      const targetProg =
+        typeof spec.targetProgress === 'number'
+          ? spec.targetProgress
+          : RingPhysicsEngine.progressForOmega(spec.omega, 2.0);
+      ringCanvas.playSegment({
+        from: curProg,
+        to: targetProg,
+        durationMs: 760,
+        easing: 'easeOutCubic'
+      });
+
       if (spec.correct) {
+        SoundEngine.chord();
         ringCanvas.triggerCelebration('solve');
         showToast('Correct! Breaking speed ω = 2 rad/s!', 'ok');
+      } else if (choiceKey === 'c') {
+        SoundEngine.tick();
+        if (prefersReducedMotion || curProg >= 0.94) {
+          ringCanvas.triggerCelebration('snap');
+        }
+      } else if (choiceKey === 'd') {
+        SoundEngine.tick();
+        ringCanvas.flashElement('rim', 'a');
+      } else {
+        SoundEngine.tick();
       }
     }
 
     function resetStudio() {
-      closeAllOverlays();
+      closeAllOverlays({ skipRestoreFocus: true });
+      cancelStream(el.classicFeedbackText);
+      state.classicSelected = null;
+      state.lastHandedOffClassicChoice = null;
+      state.activeClueTokenId = null;
+      state.wasSnapped = false;
+
+      if (el.classicMcqGrid) {
+        el.classicMcqGrid.querySelectorAll('.classic-mcq-btn').forEach((btn) => {
+          btn.classList.remove('is-selected', 'is-correct', 'is-wrong');
+          btn.setAttribute('aria-checked', 'false');
+        });
+      }
+      if (el.classicFeedbackBar) {
+        el.classicFeedbackBar.classList.remove('is-ok', 'is-trap', 'is-speaking');
+      }
+      if (el.classicFeedbackText) {
+        el.classicFeedbackText.textContent = CLASSIC_DEFAULT_FEEDBACK;
+      }
+      if (el.btnClassicLaunch) {
+        el.btnClassicLaunch.classList.remove('is-pulsing');
+        el.btnClassicLaunch.innerHTML = '<span>🤖 Help from Potato</span>';
+      }
+
       state.visitedNodes = new Set(['stage_1']);
       state.traversedEdges = new Set();
       state.visitedStages = new Set([1]);
@@ -17611,22 +19098,52 @@ svg *:focus {
     }
 
     // -----------------------------------------------------------------------
-    // 14. Wire All Event Listeners & Keyboard Ergonomics
+    // 14. Wire All Event Listeners, Audio Unlock, Specular Hover & Hotkeys
     // -----------------------------------------------------------------------
+    document.addEventListener('pointerdown', () => SoundEngine.unlock(), {
+      passive: true,
+      once: true
+    });
+    document.addEventListener('keydown', () => SoundEngine.unlock(), {
+      passive: true,
+      once: true
+    });
+
     if (el.btnModeInteractive) {
-      el.btnModeInteractive.addEventListener('click', () => setViewMode('interactive'));
+      el.btnModeInteractive.addEventListener('click', () => {
+        SoundEngine.tick();
+        setViewMode('interactive');
+      });
     }
     if (el.btnClassicLaunch) {
-      el.btnClassicLaunch.addEventListener('click', () => setViewMode('interactive'));
+      el.btnClassicLaunch.addEventListener('click', () => {
+        SoundEngine.tick();
+        setViewMode('interactive');
+      });
+    }
+    if (el.classicFigureBtn) {
+      el.classicFigureBtn.addEventListener('click', () => {
+        SoundEngine.tick();
+        setViewMode('interactive');
+      });
     }
     if (el.btnModeClassic) {
-      el.btnModeClassic.addEventListener('click', () => setViewMode('classic'));
+      el.btnModeClassic.addEventListener('click', () => {
+        SoundEngine.tick();
+        setViewMode('classic');
+      });
     }
     if (el.btnModeClassicTab) {
-      el.btnModeClassicTab.addEventListener('click', () => setViewMode('classic'));
+      el.btnModeClassicTab.addEventListener('click', () => {
+        SoundEngine.tick();
+        setViewMode('classic');
+      });
     }
     if (el.btnClassicTheme) {
       el.btnClassicTheme.addEventListener('click', toggleTheme);
+    }
+    if (el.btnSoundToggle) {
+      el.btnSoundToggle.addEventListener('click', () => SoundEngine.toggle());
     }
     if (el.classicMcqGrid) {
       el.classicMcqGrid.querySelectorAll('.classic-mcq-btn[data-mcq]').forEach((btn) => {
@@ -17634,17 +19151,48 @@ svg *:focus {
       });
     }
 
+    // Lightweight cursor specular edge-glint (--mx / --my) on .classic-card (fine pointer, no reduced motion)
+    if (
+      el.classicCard &&
+      !prefersReducedMotion &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      let glintRaf = null;
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+      el.classicCard.addEventListener(
+        'pointermove',
+        (e) => {
+          if (state.viewMode !== 'classic') return;
+          lastPointerX = e.clientX;
+          lastPointerY = e.clientY;
+          if (glintRaf) return;
+          glintRaf = requestAnimationFrame(() => {
+            glintRaf = null;
+            const rect = el.classicCard.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            const mx = ((lastPointerX - rect.left) / rect.width) * 100;
+            const my = ((lastPointerY - rect.top) / rect.height) * 100;
+            el.classicCard.style.setProperty('--mx', mx.toFixed(1) + '%');
+            el.classicCard.style.setProperty('--my', my.toFixed(1) + '%');
+          });
+        },
+        { passive: true }
+      );
+    }
+
     el.btnStepPicker.addEventListener('click', () => openOverlay('step'));
     el.btnQuestionToggle.addEventListener('click', () => openOverlay('question'));
-    el.btnCloseQuestion.addEventListener('click', closeAllOverlays);
+    el.btnCloseQuestion.addEventListener('click', () => closeAllOverlays());
     el.btnNotes.addEventListener('click', () => openOverlay('notes'));
-    el.btnCloseNotes.addEventListener('click', closeAllOverlays);
+    el.btnCloseNotes.addEventListener('click', () => closeAllOverlays());
     el.btnMap.addEventListener('click', () => openOverlay('map'));
-    el.btnCloseMap.addEventListener('click', closeAllOverlays);
+    el.btnCloseMap.addEventListener('click', () => closeAllOverlays());
     el.btnLab.addEventListener('click', () => openOverlay('lab'));
-    el.btnCloseLab.addEventListener('click', closeAllOverlays);
-    el.btnCloseClue.addEventListener('click', closeAllOverlays);
-    el.popoverScrim.addEventListener('click', closeAllOverlays);
+    el.btnCloseLab.addEventListener('click', () => closeAllOverlays());
+    el.btnCloseClue.addEventListener('click', () => closeAllOverlays());
+    el.popoverScrim.addEventListener('click', () => closeAllOverlays());
     el.btnThemeToggle.addEventListener('click', toggleTheme);
     el.btnReset.addEventListener('click', resetStudio);
 
@@ -17681,6 +19229,7 @@ svg *:focus {
       btn.addEventListener('click', () => {
         const p = PRESETS[btn.dataset.preset];
         if (!p) return;
+        SoundEngine.tick();
         forceRevealPinsOnManualControl();
         syncLabControls(p);
         ringCanvas.animateParamsTo(p, 420);
@@ -17699,11 +19248,53 @@ svg *:focus {
 
     bindScrubber();
 
-    // Global Keyboard Ergonomics: Escape (layered dismiss), Space (play/pause), R (replay)
+    // Global Keyboard Ergonomics, Focus Trap & Silent Presenter Hotkeys (1–6, T, M, C, S, Space, R, Esc)
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        if (state.activeOverlay === 'map') {
+          trapDialogTab(e, el.constellationCurtain);
+          return;
+        }
+        if (state.activeOverlay === 'ask') {
+          trapDialogTab(e, el.askDrawer);
+          return;
+        }
+      }
+
+      const target = e.target;
+      const tag = target && target.tagName ? target.tagName.toLowerCase() : '';
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        (target && target.isContentEditable)
+      ) {
+        return;
+      }
+
+      const hasMod = e.metaKey || e.ctrlKey || e.altKey;
+      const k = (e.key || '').toLowerCase();
+
+      // Presenter toggles available in both Classic & Interactive views
+      if (!hasMod) {
+        if (k === 't') {
+          e.preventDefault();
+          toggleTheme();
+          return;
+        }
+        if (k === 's') {
+          e.preventDefault();
+          SoundEngine.toggle();
+          return;
+        }
+        if (k === 'c') {
+          e.preventDefault();
+          setViewMode(state.viewMode === 'classic' ? 'interactive' : 'classic');
+          return;
+        }
+      }
+
       if (state.viewMode !== 'interactive') return;
-      const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
 
       if (e.key === 'Escape') {
         if (state.activeOverlay === 'ask') {
@@ -17716,13 +19307,34 @@ svg *:focus {
         return;
       }
 
+      if (!hasMod && k === 'm') {
+        e.preventDefault();
+        if (state.activeOverlay === 'map') {
+          closeAllOverlays();
+        } else {
+          openOverlay('map');
+        }
+        return;
+      }
+
       if (state.activeOverlay === 'map') return;
+
+      if (!hasMod && /^[1-6]$/.test(e.key)) {
+        const stageIdx = Number(e.key) - 1;
+        const stageObj = STAGES[stageIdx];
+        if (stageObj && stageObj.entryNode && NODES[stageObj.entryNode]) {
+          e.preventDefault();
+          SoundEngine.tick();
+          navigateToNode(stageObj.entryNode, state.currentNodeId);
+          return;
+        }
+      }
 
       if (e.code === 'Space' && tag !== 'button') {
         e.preventDefault();
         forceRevealPinsOnManualControl();
         ringCanvas.togglePlay();
-      } else if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      } else if (k === 'r' && !hasMod) {
         e.preventDefault();
         replayCurrentScene();
       }
@@ -17736,16 +19348,55 @@ svg *:focus {
     });
 
     // -----------------------------------------------------------------------
-    // 15. Boot on Traditional Classic Exam View (with live 3D Ring backdrop!)
+    // 15. Boot (with Safe Persistence & Optional URL Hash Deep-Linking)
     // -----------------------------------------------------------------------
+    function applyHashRoute(isInitialBoot) {
+      const rawHash = (window.location && window.location.hash ? window.location.hash : '')
+        .replace(/^#/, '')
+        .trim();
+      if (!rawHash || rawHash === 'classic') {
+        if (isInitialBoot || state.viewMode !== 'classic') {
+          setViewMode('classic');
+        }
+        return true;
+      }
+      if (NODES[rawHash]) {
+        setViewMode('interactive', { skipInitialNav: true });
+        navigateToNode(rawHash, isInitialBoot ? null : state.currentNodeId, {
+          initial: false
+        });
+        return true;
+      }
+      return false;
+    }
+
+    window.addEventListener('hashchange', () => {
+      applyHashRoute(false);
+    });
+
+    // Initialize all closed overlays as inert before first paint
+    getAllOverlayElements().forEach((ov) => setInert(ov, true));
+
     renderNotesUI(false);
     syncLabControls(CURRICULUM.DEFAULT_PARAMS || PRESETS.classic);
-    syncThemeIcons();
+    const savedTheme = safeStorageGet(STORAGE_KEYS.theme);
+    applyTheme(savedTheme === 'light' ? 'light' : 'dark', {
+      silent: true,
+      skipPersist: true
+    });
+    SoundEngine.syncButton();
+    if (el.classicFeedbackText && !state.classicSelected) {
+      el.classicFeedbackText.textContent = CLASSIC_DEFAULT_FEEDBACK;
+    }
+
     ringCanvas.setParams(CURRICULUM.DEFAULT_PARAMS || PRESETS.classic);
     ringCanvas.setMode('spin_3d');
     ringCanvas.setProgress(0.42);
     ringCanvas.setDimmed(true);
-    setViewMode('classic');
+
+    if (!applyHashRoute(true)) {
+      setViewMode('classic');
+    }
   }
 
   if (document.readyState === 'loading') {
